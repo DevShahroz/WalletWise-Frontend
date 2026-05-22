@@ -1,28 +1,63 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { WalletStore } from '../../../store/wallet.store';
 import { SavingsService } from '../../../core/services/savings.service';
+import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
+import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
 
 @Component({
   selector: 'app-add-edit-goal',
   standalone: true,
-  imports: [FormsModule, MatButtonModule],
+  imports: [FormsModule, MobileHeaderComponent, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-lg space-y-4">
-      <h1 class="text-2xl font-bold">{{ editId() ? 'Edit' : 'New' }} goal</h1>
-      <input class="w-full rounded-xl border border-slate-200 px-4 py-2 dark:border-slate-700 dark:bg-slate-900" placeholder="Goal name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
-      <input class="w-full rounded-xl border border-slate-200 px-4 py-2 dark:border-slate-700 dark:bg-slate-900" type="number" placeholder="Target amount" [ngModel]="target()" (ngModelChange)="target.set(+$event)" />
-      <input class="w-full rounded-xl border border-slate-200 px-4 py-2 dark:border-slate-700 dark:bg-slate-900" type="date" [ngModel]="deadline()" (ngModelChange)="deadline.set($event)" />
+    <app-mobile-header [title]="editId() ? 'Edit goal' : 'New goal'" [showBack]="true" />
+
+    <div class="ww-page-narrow space-y-5 py-4 md:py-6 lg:py-8">
+      <app-page-header [title]="editId() ? 'Edit goal' : 'New savings goal'" class="hidden lg:contents" />
+
+      <div>
+        <label class="ww-label" for="name">Goal name</label>
+        <input id="name" class="ww-input" placeholder="e.g. Emergency fund" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+      </div>
+
+      <div>
+        <label class="ww-label" for="target">Target amount (PKR)</label>
+        <input
+          id="target"
+          class="ww-input tabular-nums"
+          type="number"
+          min="0"
+          placeholder="50000"
+          [ngModel]="target()"
+          (ngModelChange)="target.set(+$event)"
+        />
+      </div>
+
+      <div>
+        <label class="ww-label" for="deadline">Target date (optional)</label>
+        <input id="deadline" class="ww-input" type="date" [ngModel]="deadline()" (ngModelChange)="deadline.set($event)" />
+      </div>
+
       @if (editId()) {
-        <div class="flex gap-2">
-          <input class="flex-1 rounded-xl border border-slate-200 px-4 py-2 dark:border-slate-700 dark:bg-slate-900" type="number" placeholder="Add funds" [ngModel]="fundAmount()" (ngModelChange)="fundAmount.set(+$event)" />
-          <button mat-flat-button class="!bg-[#1D9E75]" (click)="addFunds()">Add</button>
+        <div class="ww-card-padded space-y-3">
+          <p class="ww-label mb-0">Add funds</p>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input
+              class="ww-input flex-1 tabular-nums"
+              type="number"
+              min="0"
+              placeholder="Amount"
+              [ngModel]="fundAmount()"
+              (ngModelChange)="fundAmount.set(+$event)"
+            />
+            <button type="button" class="ww-btn-primary !w-full sm:!w-auto sm:min-w-[7rem]" (click)="addFunds()">Add</button>
+          </div>
         </div>
       }
-      <button mat-flat-button class="!bg-[#1D9E75] w-full" (click)="save()">Save</button>
+
+      <button type="button" class="ww-btn-primary" (click)="save()">Save goal</button>
     </div>
   `
 })

@@ -1,38 +1,101 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { WalletStore } from '../../../store/wallet.store';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { AmountInputComponent } from '../../../shared/components/amount-input/amount-input.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { Category } from '../../../core/models/category.model';
+import { MatDialog } from '@angular/material/dialog';
+import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
+import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
 
 @Component({
   selector: 'app-add-edit-transaction',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, AmountInputComponent],
+  imports: [FormsModule, AmountInputComponent, MobileHeaderComponent, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-lg space-y-4">
-      <h1 class="text-2xl font-bold">{{ editId() ? 'Edit' : 'Add' }} transaction</h1>
-      <div class="flex gap-2">
-        <button type="button" (click)="type.set('expense')" [class.bg-[#E24B4A]]="type()==='expense'" [class.text-white]="type()==='expense'" class="flex-1 rounded-xl py-2">Expense</button>
-        <button type="button" (click)="type.set('income')" [class.bg-[#1D9E75]]="type()==='income'" [class.text-white]="type()==='income'" class="flex-1 rounded-xl py-2">Income</button>
+    <app-mobile-header [title]="editId() ? 'Edit transaction' : 'Add transaction'" [showBack]="true" />
+
+    <div class="ww-page-narrow space-y-5 py-4 md:py-6 lg:py-8">
+      <app-page-header
+        [title]="editId() ? 'Edit transaction' : 'Add transaction'"
+        class="hidden lg:contents"
+      />
+
+      <div class="ww-segment">
+        <button
+          type="button"
+          class="ww-segment-btn"
+          [class.bg-danger-500]="type() === 'expense'"
+          [class.text-white]="type() === 'expense'"
+          [class.ww-segment-btn-inactive]="type() !== 'expense'"
+          (click)="type.set('expense')"
+        >
+          Expense
+        </button>
+        <button
+          type="button"
+          class="ww-segment-btn"
+          [class.bg-primary-500]="type() === 'income'"
+          [class.text-white]="type() === 'income'"
+          [class.ww-segment-btn-inactive]="type() !== 'income'"
+          (click)="type.set('income')"
+        >
+          Income
+        </button>
       </div>
+
       <app-amount-input [(amount)]="amount" />
-      <div class="grid grid-cols-3 gap-2">
-        @for (c of categories(); track c.id) {
-          <button type="button" class="rounded-xl p-2 text-xs" [class.ring-2]="categoryId()===c.id" (click)="categoryId.set(c.id)">{{ c.name }}</button>
-        }
+
+      <div>
+        <p class="ww-label">Category</p>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          @for (c of categories(); track c.id) {
+            <button
+              type="button"
+              class="rounded-xl border px-3 py-2.5 text-xs font-medium transition"
+              [class.border-primary-500]="categoryId() === c.id"
+              [class.bg-primary-500/10]="categoryId() === c.id"
+              [class.border-slate-200]="categoryId() !== c.id"
+              (click)="categoryId.set(c.id)"
+            >
+              {{ c.name }}
+            </button>
+          }
+        </div>
       </div>
-      <input type="date" class="w-full rounded-xl border px-4 py-2 dark:bg-slate-900" [ngModel]="date()" (ngModelChange)="date.set($event)" />
-      <textarea class="w-full rounded-xl border px-4 py-2 dark:bg-slate-900" placeholder="Note" [ngModel]="note()" (ngModelChange)="note.set($event)"></textarea>
-      <input type="file" accept="image/*" (change)="onFile($event)" />
-      <button mat-flat-button class="!bg-[#1D9E75] w-full" (click)="save()">Save</button>
+
+      <div>
+        <label class="ww-label" for="date">Date</label>
+        <input id="date" type="date" class="ww-input" [ngModel]="date()" (ngModelChange)="date.set($event)" />
+      </div>
+
+      <div>
+        <label class="ww-label" for="note">Note</label>
+        <textarea
+          id="note"
+          class="ww-input min-h-[5rem] resize-y"
+          placeholder="Optional description"
+          [ngModel]="note()"
+          (ngModelChange)="note.set($event)"
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="ww-label" for="receipt">Receipt (optional)</label>
+        <input
+          id="receipt"
+          type="file"
+          accept="image/*"
+          class="ww-input cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-primary-500/10 file:px-3 file:py-1 file:text-sm file:font-medium file:text-primary-600"
+          (change)="onFile($event)"
+        />
+      </div>
+
+      <button type="button" class="ww-btn-primary" (click)="save()">Save transaction</button>
       @if (editId()) {
-        <button mat-stroked-button class="w-full !text-[#E24B4A]" (click)="remove()">Delete</button>
+        <button type="button" class="ww-btn-danger-outline w-full" (click)="remove()">Delete transaction</button>
       }
     </div>
   `

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatButtonModule } from '@angular/material/button';
 import { FormsModule } from '@angular/forms';
 import { WalletStore } from '../../../store/wallet.store';
 import { TransactionService } from '../../../core/services/transaction.service';
@@ -11,43 +10,49 @@ import { Category } from '../../../core/models/category.model';
 @Component({
   selector: 'app-quick-add',
   standalone: true,
-  imports: [MatButtonModule, FormsModule, AmountInputComponent],
+  imports: [FormsModule, AmountInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 pb-8">
+    <div class="px-4 pb-8 pt-2 sm:px-6">
+      <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden="true"></div>
       <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Quick add</h2>
-      <div class="mt-4 flex gap-2">
+      <p class="ww-muted mt-1">Log income or expense in seconds</p>
+
+      <div class="ww-segment mt-5">
         <button
           type="button"
-          class="flex-1 rounded-xl py-2 text-sm font-medium"
-          [class.bg-[#E24B4A]]="type() === 'expense'"
+          class="ww-segment-btn"
+          [class.bg-danger-500]="type() === 'expense'"
           [class.text-white]="type() === 'expense'"
-          [class.bg-slate-100]="type() !== 'expense'"
+          [class.ww-segment-btn-inactive]="type() !== 'expense'"
           (click)="type.set('expense')"
         >
           Expense
         </button>
         <button
           type="button"
-          class="flex-1 rounded-xl py-2 text-sm font-medium"
-          [class.bg-[#1D9E75]]="type() === 'income'"
+          class="ww-segment-btn"
+          [class.bg-primary-500]="type() === 'income'"
           [class.text-white]="type() === 'income'"
-          [class.bg-slate-100]="type() !== 'income'"
+          [class.ww-segment-btn-inactive]="type() !== 'income'"
           (click)="type.set('income')"
         >
           Income
         </button>
       </div>
+
       <div class="mt-6">
         <app-amount-input [(amount)]="amount" />
       </div>
-      <div class="mt-4 flex flex-wrap gap-2">
+
+      <p class="ww-label mt-5">Category</p>
+      <div class="flex flex-wrap gap-2">
         @for (cat of filteredCategories(); track cat.id) {
           <button
             type="button"
-            class="rounded-full px-3 py-1 text-xs"
+            class="rounded-full px-3 py-1.5 text-xs font-medium transition"
             [class.ring-2]="selectedCategory()?.id === cat.id"
-            [class.ring-[#1D9E75]]="selectedCategory()?.id === cat.id"
+            [class.ring-primary-500]="selectedCategory()?.id === cat.id"
             [style.background-color]="cat.color + '22'"
             (click)="selectedCategory.set(cat)"
           >
@@ -55,19 +60,23 @@ import { Category } from '../../../core/models/category.model';
           </button>
         }
       </div>
+
+      <label class="ww-label mt-4" for="note">Note (optional)</label>
       <input
-        class="mt-4 w-full rounded-xl border border-slate-200 px-4 py-2 dark:border-slate-700 dark:bg-slate-900"
-        placeholder="Note (optional)"
+        id="note"
+        class="ww-input"
+        placeholder="What was this for?"
         [ngModel]="note()"
         (ngModelChange)="note.set($event)"
       />
+
       <button
-        mat-flat-button
-        class="mt-6 w-full !bg-[#1D9E75]"
+        type="button"
+        class="ww-btn-primary mt-6"
         [disabled]="saving() || !amount()"
         (click)="save()"
       >
-        Save transaction
+        {{ saving() ? 'Saving...' : 'Save transaction' }}
       </button>
     </div>
   `

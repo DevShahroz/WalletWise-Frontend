@@ -1,30 +1,44 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { WalletStore } from '../../../store/wallet.store';
 import { CategoryService } from '../../../core/services/category.service';
+import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
+import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
 
 @Component({
   selector: 'app-category-management',
   standalone: true,
-  imports: [FormsModule, MatButtonModule],
+  imports: [FormsModule, MobileHeaderComponent, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-lg space-y-4">
-      <h1 class="text-2xl font-bold">Categories</h1>
-      @for (c of walletStore.categories(); track c.id) {
-        <div class="flex items-center justify-between rounded-xl border p-3" [class.opacity-60]="!c.user_id">
-          <span>{{ c.name }}</span>
-          @if (c.user_id) {
-            <button type="button" class="text-sm text-[#E24B4A]" (click)="remove(c.id)">Delete</button>
-          } @else {
-            <span class="text-xs text-slate-400">Global</span>
-          }
-        </div>
-      }
-      <div class="rounded-xl border p-4 space-y-2">
-        <input class="w-full rounded-xl border border-slate-200 px-4 py-2 dark:border-slate-700 dark:bg-slate-900" placeholder="Name" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
-        <button mat-flat-button class="!bg-[#1D9E75]" (click)="add()">Add category</button>
+    <app-mobile-header title="Categories" [showBack]="true" />
+
+    <div class="ww-page-narrow space-y-4 py-4 md:py-6 lg:py-8">
+      <app-page-header title="Categories" subtitle="Custom labels for transactions" class="hidden lg:contents" />
+
+      <div class="space-y-2">
+        @for (c of walletStore.categories(); track c.id) {
+          <div
+            class="ww-card flex items-center justify-between gap-3 p-4"
+            [class.opacity-60]="!c.user_id"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="h-3 w-3 shrink-0 rounded-full" [style.background-color]="c.color"></span>
+              <span class="truncate font-medium">{{ c.name }}</span>
+            </div>
+            @if (c.user_id) {
+              <button type="button" class="shrink-0 text-sm font-medium text-danger-500" (click)="remove(c.id)">Delete</button>
+            } @else {
+              <span class="shrink-0 text-xs text-slate-400">Global</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ww-card-padded space-y-3">
+        <h2 class="font-semibold">Add category</h2>
+        <input class="ww-input" placeholder="Category name" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+        <button type="button" class="ww-btn-primary" (click)="add()">Add category</button>
       </div>
     </div>
   `

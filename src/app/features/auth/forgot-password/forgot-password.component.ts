@@ -2,25 +2,54 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AuthShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
-      <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl dark:bg-slate-900">
-        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Reset password</h1>
-        <form class="mt-8 space-y-4" (ngSubmit)="submit()">
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" type="email" placeholder="Email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required />
-          @if (error()) { <p class="text-sm text-[#E24B4A]">{{ error() }}</p> }
-          @if (success()) { <p class="text-sm text-[#1D9E75]">{{ success() }}</p> }
-          <button type="submit" class="w-full rounded-2xl bg-[#1D9E75] py-3 font-medium text-white" [disabled]="loading()">Send reset link</button>
+    <app-auth-shell tagline="We'll send you a link to reset your password.">
+      <div class="ww-auth-card">
+        <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">Reset password</h1>
+        <p class="ww-muted mt-2">Enter the email linked to your account</p>
+
+        <form class="mt-8 space-y-5" (ngSubmit)="submit()">
+          <div>
+            <label class="ww-label" for="email">Email</label>
+            <input
+              id="email"
+              class="ww-input"
+              type="email"
+              placeholder="you@example.com"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              name="email"
+              required
+              autocomplete="email"
+            />
+          </div>
+          @if (error()) {
+            <div class="rounded-2xl border border-danger-500/30 bg-danger-50 px-4 py-3 text-sm text-danger-500 dark:bg-danger-950/40">
+              {{ error() }}
+            </div>
+          }
+          @if (success()) {
+            <div class="rounded-2xl border border-primary-500/30 bg-primary-500/10 px-4 py-3 text-sm text-primary-600">
+              {{ success() }}
+            </div>
+          }
+          <button type="submit" class="ww-btn-primary" [disabled]="loading()">
+            {{ loading() ? 'Sending...' : 'Send reset link' }}
+          </button>
         </form>
-        <p class="mt-6 text-center text-sm"><a routerLink="/login" class="text-[#1D9E75]">Back to login</a></p>
+
+        <p class="mt-8 text-center text-sm text-slate-500">
+          <a routerLink="/login" class="ww-link">Back to sign in</a>
+        </p>
       </div>
-    </div>
+    </app-auth-shell>
   `
 })
 export class ForgotPasswordComponent {
@@ -33,6 +62,7 @@ export class ForgotPasswordComponent {
   async submit() {
     this.loading.set(true);
     this.error.set(null);
+    this.success.set(null);
     try {
       const res = await this.auth.forgotPassword(this.email());
       this.success.set(res.message);

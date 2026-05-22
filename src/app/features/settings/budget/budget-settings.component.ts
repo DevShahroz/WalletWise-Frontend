@@ -1,25 +1,42 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { WalletStore } from '../../../store/wallet.store';
 import { CategoryService } from '../../../core/services/category.service';
-import { Category } from '../../../core/models/category.model';
+import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
+import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
 
 @Component({
   selector: 'app-budget-settings',
   standalone: true,
-  imports: [FormsModule, MatButtonModule],
+  imports: [FormsModule, MobileHeaderComponent, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-lg space-y-4">
-      <h1 class="text-2xl font-bold">Budget limits</h1>
+    <app-mobile-header title="Budget limits" [showBack]="true" />
+
+    <div class="ww-page-narrow space-y-4 py-4 md:py-6 lg:py-8">
+      <app-page-header title="Budget limits" subtitle="Monthly caps per category" class="hidden lg:contents" />
+
       @for (c of expenseCategories(); track c.id) {
-        <div class="flex items-center gap-3 rounded-xl border p-3">
-          <span class="flex-1">{{ c.name }}</span>
-          <input type="number" class="w-28 rounded-lg border px-2 py-1 tabular-nums dark:bg-slate-900" [ngModel]="limits()[c.id]" (ngModelChange)="setLimit(c.id, $event)" />
+        <div class="ww-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+          <span class="min-w-0 flex-1 truncate font-medium">{{ c.name }}</span>
+          <div class="flex items-center gap-2 sm:w-40">
+            <span class="text-sm text-slate-500 shrink-0">PKR</span>
+            <input
+              type="number"
+              min="0"
+              class="ww-input py-2 tabular-nums"
+              [ngModel]="limits()[c.id]"
+              (ngModelChange)="setLimit(c.id, $event)"
+            />
+          </div>
+        </div>
+      } @empty {
+        <div class="ww-card-padded text-center">
+          <p class="ww-muted">No expense categories available.</p>
         </div>
       }
-      <button mat-flat-button class="!bg-[#1D9E75] w-full" (click)="saveAll()">Save all</button>
+
+      <button type="button" class="ww-btn-primary" (click)="saveAll()">Save all limits</button>
     </div>
   `
 })

@@ -1,41 +1,363 @@
 @import "tailwindcss";
 
+/* Class-based dark mode (ThemeService toggles .dark on <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
+  --color-background: #fdf7ff;
+  --color-surface: #fdf7ff;
+  --color-surface-container-low: #f8f2fa;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-surface: #1d1b20;
+  --color-on-surface-variant: #494551;
+  --color-outline-variant: #cbc4d2;
+  --color-custom-teal: #1d9e75;
+  --color-custom-teal-dark: #178564;
+  --color-accent-purple: #6750a4;
+  --color-primary: #4f378a;
   --color-primary-500: #1d9e75;
   --color-primary-600: #178564;
-  --color-secondary-500: #7f77dd;
+  --color-secondary: #63597c;
+  --color-secondary-500: #63597c;
+  --color-danger-50: #fef2f2;
   --color-danger-500: #e24b4a;
+  --color-danger-950: #450a0a;
+  --color-error: #ba1a1a;
+  --color-success-soft: #ecfdf5;
+  --color-danger-soft: #fef2f2;
+  --color-purple-soft: #f3efff;
+  --font-sans: "Inter", system-ui, sans-serif;
 }
 
 * {
   @apply antialiased;
 }
 
+html {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Angular Material icons — must use Material Icons font, not Inter */
+.mat-icon {
+  font-family: "Material Icons";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "liga";
+}
+
+body {
+  @apply text-on-surface;
+  background: #fdf7ff;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 100% -10%, rgb(29 158 117 / 0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgb(103 80 164 / 0.1), transparent);
+  min-height: 100dvh;
+}
+
+html.dark body {
+  @apply text-zinc-100;
+  background: #09090b;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 100% -10%, rgb(29 158 117 / 0.08), transparent),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgb(103 80 164 / 0.06), transparent);
+}
+
+/* ── Layout ── */
+
+.ww-page-canvas {
+  @apply min-h-full;
+}
+
+.ww-page {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+}
+
+.ww-page-narrow {
+  @apply mx-auto w-full max-w-lg px-4 sm:px-6;
+}
+
+/* ── Cards ── */
+
+.ww-card {
+  @apply rounded-2xl border border-zinc-200/90 bg-white/90 backdrop-blur-sm transition-all duration-200
+    dark:border-zinc-800/90 dark:bg-zinc-900/90;
+  box-shadow: 0 1px 2px rgb(29 27 32 / 0.04), 0 4px 12px rgb(29 27 32 / 0.03);
+}
+
+.ww-card:hover {
+  box-shadow: 0 2px 8px rgb(29 27 32 / 0.06), 0 8px 24px rgb(29 27 32 / 0.05);
+}
+
+.ww-card-padded {
+  @apply rounded-2xl border border-zinc-200/90 bg-white p-4 backdrop-blur-sm transition-all duration-200 sm:p-5 md:p-6
+    dark:border-zinc-800/90 dark:bg-zinc-900;
+  box-shadow: 0 1px 2px rgb(29 27 32 / 0.04), 0 4px 12px rgb(29 27 32 / 0.03);
+}
+
+.ww-card-interactive {
+  @apply flex items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white/90 p-4 backdrop-blur-sm transition-all duration-200
+    hover:-translate-y-0.5 hover:border-custom-teal/25 sm:p-5 dark:border-zinc-800/90 dark:bg-zinc-900/90;
+  box-shadow: 0 1px 2px rgb(29 27 32 / 0.04), 0 4px 12px rgb(29 27 32 / 0.03);
+}
+
+/* ── Stat cards ── */
+
+.ww-stat-grid {
+  @apply grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3;
+}
+
+.ww-stat-card {
+  @apply relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white p-4 transition-all duration-200
+    hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900;
+  box-shadow: 0 1px 2px rgb(29 27 32 / 0.04), 0 6px 16px rgb(29 27 32 / 0.04);
+  min-height: 7.5rem;
+}
+
+.ww-stat-icon {
+  @apply mb-3 flex h-10 w-10 items-center justify-center rounded-xl;
+}
+
+.ww-stat-icon-teal {
+  background: rgb(29 158 117 / 0.12);
+  color: #1d9e75;
+}
+
+.ww-stat-icon-purple {
+  background: rgb(103 80 164 / 0.12);
+  color: #6750a4;
+}
+
+.ww-stat-icon-rose {
+  background: rgb(226 75 74 / 0.1);
+  color: #e24b4a;
+}
+
+.ww-stat-icon-amber {
+  background: rgb(245 158 11 / 0.12);
+  color: #d97706;
+}
+
+/* ── Forms ── */
+
+.ww-input {
+  @apply h-12 w-full rounded-xl border border-zinc-200 bg-white px-4 text-base text-on-surface shadow-sm outline-none transition
+    placeholder:text-zinc-400 focus:border-custom-teal focus:ring-2 focus:ring-custom-teal/20
+    dark:border-zinc-700 dark:bg-zinc-950 dark:text-white;
+}
+
+.ww-btn-primary {
+  @apply inline-flex h-12 w-full items-center justify-center rounded-xl px-4 text-base font-semibold text-white shadow-md transition
+    focus:outline-none focus:ring-2 focus:ring-custom-teal/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  background: linear-gradient(135deg, #1d9e75 0%, #178564 100%);
+}
+.ww-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 4px 14px rgb(29 158 117 / 0.35);
+}
+
+.ww-btn-secondary {
+  @apply inline-flex h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 shadow-sm
+    transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200;
+}
+
+.ww-btn-danger-outline {
+  @apply inline-flex items-center justify-center rounded-xl border border-danger-500/50 px-4 py-3 text-sm font-semibold text-danger-500
+    transition hover:bg-danger-50;
+}
+
+.ww-label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wide text-zinc-500 uppercase;
+}
+
+.ww-section-title {
+  @apply text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-white;
+}
+
+.ww-section-header {
+  @apply mb-4 flex items-center justify-between gap-3;
+}
+
+.ww-muted {
+  @apply text-sm text-zinc-500 dark:text-zinc-400;
+}
+
+.ww-link {
+  @apply text-sm font-semibold text-custom-teal transition hover:text-custom-teal-dark hover:underline;
+}
+
+.ww-chip {
+  @apply shrink-0 rounded-full px-4 py-2 text-sm font-medium capitalize transition;
+}
+.ww-chip-active {
+  background: linear-gradient(135deg, #1d9e75, #178564);
+  @apply text-white shadow-sm;
+}
+.ww-chip-inactive {
+  @apply bg-white text-zinc-600 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700;
+}
+
+.ww-segment {
+  @apply flex gap-1.5 rounded-2xl bg-zinc-100 p-1.5 dark:bg-zinc-800;
+}
+.ww-segment-btn {
+  @apply flex-1 rounded-xl py-2.5 text-sm font-semibold transition;
+}
+.ww-segment-btn-inactive {
+  @apply text-zinc-600 dark:text-zinc-300;
+}
+
+/* ── Auth ── */
+
+.ww-auth-shell {
+  @apply relative flex min-h-screen min-h-dvh;
+}
+
+.ww-auth-panel {
+  @apply relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex lg:w-[44%] xl:w-[42%];
+  background: linear-gradient(145deg, #1d9e75 0%, #178564 40%, #135540 100%);
+}
+
+.ww-auth-panel::before {
+  content: "";
+  @apply pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full opacity-30;
+  background: radial-gradient(circle, white, transparent 70%);
+}
+
+.ww-auth-form-wrap {
+  @apply flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8;
+}
+
+.ww-auth-card {
+  @apply w-full max-w-[420px] rounded-2xl border border-zinc-200/90 bg-white/95 p-6 shadow-xl backdrop-blur-md sm:p-8
+    dark:border-zinc-800 dark:bg-zinc-900/95;
+  box-shadow: 0 8px 32px rgb(29 27 32 / 0.08), 0 2px 8px rgb(29 27 32 / 0.04);
+}
+
+.ww-logo-mark {
+  @apply flex h-14 w-14 items-center justify-center rounded-2xl text-3xl font-black text-white shadow-lg;
+  background: linear-gradient(135deg, #1d9e75, #178564);
+}
+
+.ww-logo-mark-sm {
+  @apply flex h-9 w-9 items-center justify-center rounded-xl text-lg font-black text-white;
+  background: linear-gradient(135deg, #1d9e75, #178564);
+}
+
+/* ── Balance hero ── */
+
+.ww-balance-hero {
+  @apply relative overflow-hidden rounded-2xl p-6 text-white sm:p-7;
+  background: linear-gradient(135deg, #1d9e75 0%, #15906a 45%, #127a58 100%);
+  box-shadow: 0 8px 28px rgb(29 158 117 / 0.35), 0 2px 8px rgb(29 158 117 / 0.2);
+}
+
+.ww-balance-hero::before {
+  content: "";
+  @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.2), transparent 70%);
+}
+
+.ww-balance-hero::after {
+  content: "";
+  @apply pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full;
+  background: radial-gradient(circle, rgb(103 80 164 / 0.25), transparent 70%);
+}
+
+.ww-balance-pill {
+  @apply flex-1 rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-md transition hover:bg-white/15;
+}
+
+/* ── Menu / settings rows ── */
+
+.ww-menu-icon {
+  @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl;
+}
+
+.ww-menu-icon-teal {
+  background: rgb(29 158 117 / 0.12);
+  color: #1d9e75;
+}
+.ww-menu-icon-purple {
+  background: rgb(103 80 164 / 0.12);
+  color: #6750a4;
+}
+.ww-menu-icon-amber {
+  background: rgb(245 158 11 / 0.12);
+  color: #d97706;
+}
+
+/* ── FAB ── */
+
+.ww-fab {
+  @apply flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl transition
+    hover:scale-105 active:scale-95;
+  background: linear-gradient(135deg, #7f77dd 0%, #63597c 100%);
+  box-shadow: 0 6px 20px rgb(99 89 124 / 0.45), 0 0 0 4px rgb(255 255 255 / 0.9);
+}
+
+.dark .ww-fab {
+  box-shadow: 0 6px 20px rgb(99 89 124 / 0.45), 0 0 0 4px rgb(9 9 11 / 0.9);
+}
+
+/* ── Nav active ── */
+
+.ww-nav-active {
+  @apply font-semibold text-custom-teal;
+}
+
+/* ── Empty state ── */
+
+.ww-empty {
+  @apply flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-200 bg-white/60 px-6 py-16 text-center
+    dark:border-zinc-700 dark:bg-zinc-900/50;
+}
+
+.ww-empty-icon {
+  @apply mb-4 flex h-16 w-16 items-center justify-center rounded-2xl;
+  background: linear-gradient(135deg, rgb(29 158 117 / 0.15), rgb(103 80 164 / 0.1));
+  color: #1d9e75;
+}
+
+/* ── Sheet ── */
+
 .ww-quick-add-sheet {
-  border-radius: 1.5rem 1.5rem 0 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  max-height: 92vh;
+}
+.ww-quick-add-sheet .mat-bottom-sheet-container {
+  padding: 0;
+  max-height: 92vh;
+  overflow: auto;
+  background: #fdf7ff;
 }
 
 .ww-toast-success .mdc-snackbar__surface {
   background-color: #1d9e75 !important;
 }
-
 .ww-toast-error .mdc-snackbar__surface {
   background-color: #e24b4a !important;
 }
 
-html {
-  font-variant-numeric: tabular-nums;
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100;
+  @apply bg-transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 rounded-full hover:bg-gray-400;
+  @apply rounded-full bg-zinc-300/80 hover:bg-zinc-400 dark:bg-zinc-600;
 }

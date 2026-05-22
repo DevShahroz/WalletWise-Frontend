@@ -7,12 +7,29 @@ import { InviteService } from '../../../core/services/invite.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1 class="text-2xl font-bold">Admin dashboard</h1>
-    <div class="mt-6 grid gap-4 sm:grid-cols-4">
-      <div class="rounded-2xl bg-white p-4 dark:bg-slate-900"><p class="text-sm text-slate-500">Total users</p><p class="text-2xl font-bold tabular-nums">{{ userStats()?.['total'] ?? 0 }}</p></div>
-      <div class="rounded-2xl bg-white p-4 dark:bg-slate-900"><p class="text-sm text-slate-500">Active</p><p class="text-2xl font-bold tabular-nums text-[#1D9E75]">{{ userStats()?.['active'] ?? 0 }}</p></div>
-      <div class="rounded-2xl bg-white p-4 dark:bg-slate-900"><p class="text-sm text-slate-500">Pending</p><p class="text-2xl font-bold tabular-nums">{{ userStats()?.['pending'] ?? 0 }}</p></div>
-      <div class="rounded-2xl bg-white p-4 dark:bg-slate-900"><p class="text-sm text-slate-500">Invites total</p><p class="text-2xl font-bold tabular-nums">{{ inviteStats()?.['total'] ?? 0 }}</p></div>
+    <div class="space-y-6">
+      <div>
+        <h1 class="ww-section-title">Admin dashboard</h1>
+        <p class="ww-muted mt-1">Overview of users and invites</p>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="ww-card-padded">
+          <p class="ww-muted">Total users</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums sm:text-3xl">{{ userStats()?.['total'] ?? 0 }}</p>
+        </div>
+        <div class="ww-card-padded">
+          <p class="ww-muted">Active</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums text-primary-500 sm:text-3xl">{{ userStats()?.['active'] ?? 0 }}</p>
+        </div>
+        <div class="ww-card-padded">
+          <p class="ww-muted">Pending</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums text-secondary-500 sm:text-3xl">{{ userStats()?.['pending'] ?? 0 }}</p>
+        </div>
+        <div class="ww-card-padded">
+          <p class="ww-muted">Invites total</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums sm:text-3xl">{{ inviteStats()?.['total'] ?? 0 }}</p>
+        </div>
+      </div>
     </div>
   `
 })

@@ -2,29 +2,52 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AuthShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
-      <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl dark:bg-slate-900">
-        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Create account</h1>
-        <p class="mt-2 text-sm text-slate-500">Open registration — admin approval required</p>
-        <form class="mt-8 space-y-4" (ngSubmit)="submit()">
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Full name" [ngModel]="fullName()" (ngModelChange)="fullName.set($event)" name="fullName" required />
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" type="email" placeholder="Email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required />
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" type="password" placeholder="Password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required />
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" type="password" placeholder="Confirm password" [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" name="confirm" required />
-          <div class="h-1 rounded-full bg-slate-200"><div class="h-1 rounded-full bg-[#1D9E75]" [style.width.%]="strength() * 25"></div></div>
-          @if (error()) { <p class="text-sm text-[#E24B4A]">{{ error() }}</p> }
-          <button type="submit" class="w-full rounded-2xl bg-[#1D9E75] py-3 font-medium text-white disabled:opacity-60" [disabled]="loading()">Create account</button>
+    <app-auth-shell>
+      <div class="ww-auth-card">
+        <div class="mb-8 flex flex-col items-center text-center lg:items-start lg:text-left">
+          <div class="ww-logo-mark mb-4 lg:hidden">W</div>
+          <h1 class="text-2xl font-bold tracking-tight">Create account</h1>
+          <p class="ww-muted mt-1">Admin approval required after signup</p>
+        </div>
+
+        <form class="w-full space-y-4" (ngSubmit)="submit()">
+          <div>
+            <label class="ww-label">Full name</label>
+            <input class="ww-input" [ngModel]="fullName()" (ngModelChange)="fullName.set($event)" name="fullName" required />
+          </div>
+          <div>
+            <label class="ww-label">Email</label>
+            <input class="ww-input" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required />
+          </div>
+          <div>
+            <label class="ww-label">Password</label>
+            <input class="ww-input" type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required />
+            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+              <div class="h-full rounded-full bg-custom-teal transition-all" [style.width.%]="strength() * 25"></div>
+            </div>
+          </div>
+          <div>
+            <label class="ww-label">Confirm password</label>
+            <input class="ww-input" type="password" [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" name="confirm" required />
+          </div>
+          @if (error()) {
+            <div class="rounded-xl border border-danger-500/30 bg-danger-soft px-4 py-3 text-sm text-danger-500">{{ error() }}</div>
+          }
+          <button type="submit" class="ww-btn-primary" [disabled]="loading()">Create account</button>
         </form>
-        <p class="mt-6 text-center text-sm"><a routerLink="/login" class="text-[#1D9E75]">Already have an account?</a></p>
+        <p class="mt-8 text-center text-sm text-slate-500">
+          <a routerLink="/login" class="ww-link">Already have an account?</a>
+        </p>
       </div>
-    </div>
+    </app-auth-shell>
   `
 })
 export class SignupComponent {

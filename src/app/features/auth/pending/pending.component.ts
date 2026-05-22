@@ -1,32 +1,34 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-pending',
   standalone: true,
+  imports: [AuthShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
-      <div class="max-w-md text-center">
+    <app-auth-shell tagline="We're reviewing your account.">
+      <div class="ww-auth-card text-center">
         @if (disabled()) {
-          <h1 class="text-2xl font-bold text-[#E24B4A]">Account disabled</h1>
-          <p class="mt-4 text-slate-600">Contact support to restore access.</p>
+          <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-danger-500/10 text-danger-500">
+            <span class="text-2xl">!</span>
+          </div>
+          <h1 class="text-2xl font-bold text-danger-500">Account disabled</h1>
+          <p class="ww-muted mt-4">Contact support to restore access.</p>
         } @else {
-          <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Pending approval</h1>
-          <p class="mt-4 text-slate-600 dark:text-slate-400">
-            Your account is waiting for admin approval. You will be notified when it is active.
+          <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-500/10 text-primary-500">
+            <span class="text-2xl">⏳</span>
+          </div>
+          <h1 class="text-2xl font-bold">Pending approval</h1>
+          <p class="ww-muted mt-4 max-w-sm mx-auto">
+            Your account is waiting for admin approval. You'll get access once an administrator activates it.
           </p>
         }
-        <button
-          type="button"
-          class="mt-8 rounded-2xl border border-slate-300 px-6 py-3 text-sm font-medium"
-          (click)="logout()"
-        >
-          Sign out
-        </button>
+        <button type="button" class="ww-btn-secondary mt-8 w-full max-w-xs mx-auto" (click)="logout()">Sign out</button>
       </div>
-    </div>
+    </app-auth-shell>
   `
 })
 export class PendingComponent {

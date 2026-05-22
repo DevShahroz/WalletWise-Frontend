@@ -2,33 +2,49 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-signup-invite',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, AuthShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
-      <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl dark:bg-slate-900">
-        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Join with invite</h1>
+    <app-auth-shell tagline="You've been invited to join WalletWise.">
+      <div class="ww-auth-card">
+        <h1 class="text-2xl font-bold sm:text-3xl">Join with invite</h1>
         @if (validating()) {
-          <p class="mt-2 text-sm text-slate-500">Checking invite...</p>
+          <p class="ww-muted mt-2">Checking invite code…</p>
         } @else if (inviteValid() === true) {
-          <p class="mt-2 text-sm text-[#1D9E75]">Invite code is valid</p>
+          <p class="mt-2 text-sm font-medium text-primary-500">Invite code is valid</p>
         } @else if (inviteValid() === false) {
-          <p class="mt-2 text-sm text-[#E24B4A]">{{ validateMessage() }}</p>
+          <p class="mt-2 text-sm text-danger-500">{{ validateMessage() }}</p>
         }
+
         <form class="mt-8 space-y-4" (ngSubmit)="submit()">
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Invite code" [ngModel]="inviteCode()" (ngModelChange)="onCodeChange($event)" name="code" required />
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Full name" [ngModel]="fullName()" (ngModelChange)="fullName.set($event)" name="fullName" required />
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" type="email" placeholder="Email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required />
-          <input class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white" type="password" placeholder="Password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required />
-          @if (error()) { <p class="text-sm text-[#E24B4A]">{{ error() }}</p> }
-          <button type="submit" class="w-full rounded-2xl bg-[#1D9E75] py-3 font-medium text-white disabled:opacity-60" [disabled]="loading() || inviteValid() === false">Join WalletWise</button>
+          <div>
+            <label class="ww-label">Invite code</label>
+            <input class="ww-input" [ngModel]="inviteCode()" (ngModelChange)="onCodeChange($event)" name="code" required />
+          </div>
+          <div>
+            <label class="ww-label">Full name</label>
+            <input class="ww-input" [ngModel]="fullName()" (ngModelChange)="fullName.set($event)" name="fullName" required />
+          </div>
+          <div>
+            <label class="ww-label">Email</label>
+            <input class="ww-input" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required />
+          </div>
+          <div>
+            <label class="ww-label">Password</label>
+            <input class="ww-input" type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required />
+          </div>
+          @if (error()) {
+            <div class="rounded-2xl border border-danger-500/30 bg-danger-50 px-4 py-3 text-sm text-danger-500">{{ error() }}</div>
+          }
+          <button type="submit" class="ww-btn-primary" [disabled]="loading() || inviteValid() === false">Join WalletWise</button>
         </form>
       </div>
-    </div>
+    </app-auth-shell>
   `
 })
 export class SignupInviteComponent implements OnInit {

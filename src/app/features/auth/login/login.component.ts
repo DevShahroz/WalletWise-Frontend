@@ -1,80 +1,72 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-
-@Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="min-h-screen flex items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
-      <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl dark:bg-slate-900">
-        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Welcome back</h1>
-        <p class="mt-2 text-sm text-slate-500">Sign in to WalletWise</p>
-        <form class="mt-8 space-y-4" (ngSubmit)="submit()">
-          <input
-            type="email"
-            class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-            placeholder="Email"
-            [ngModel]="email()"
-            (ngModelChange)="email.set($event)"
-            name="email"
-            required
-          />
-          <input
-            [type]="showPassword() ? 'text' : 'password'"
-            class="w-full rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-            placeholder="Password"
-            [ngModel]="password()"
-            (ngModelChange)="password.set($event)"
-            name="password"
-            required
-          />
-          <button type="button" class="text-sm text-[#1D9E75]" (click)="showPassword.update((v) => !v)">
-            {{ showPassword() ? 'Hide' : 'Show' }} password
-          </button>
-          @if (error()) {
-            <p class="text-sm text-[#E24B4A]">{{ error() }}</p>
-          }
-          <button
-            type="submit"
-            class="w-full rounded-2xl bg-[#1D9E75] py-3 font-medium text-white disabled:opacity-60"
-            [disabled]="loading()"
-          >
-            @if (loading()) { Signing in... } @else { Sign in }
-          </button>
-        </form>
-        <p class="mt-6 text-center text-sm text-slate-500">
-          <a routerLink="/forgot-password" class="text-[#1D9E75]">Forgot password?</a>
-          · <a routerLink="/signup" class="text-[#1D9E75]">Sign up</a>
-        </p>
-      </div>
-    </div>
-  `
-})
-export class LoginComponent {
-  private auth = inject(AuthService);
-  private router = inject(Router);
-
-  email = signal('');
-  password = signal('');
-  showPassword = signal(false);
-  loading = signal(false);
-  error = signal<string | null>(null);
-
-  async submit() {
-    this.error.set(null);
-    this.loading.set(true);
-    try {
-      const res = await this.auth.login({ email: this.email(), password: this.password() });
-      this.auth.navigateAfterLogin(res.user);
-    } catch (e: unknown) {
-      const err = e as { error?: { message?: string } };
-      this.error.set(err.error?.message ?? 'Sign in failed');
-    } finally {
-      this.loading.set(false);
-    }
-  }
-}
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell.component';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [FormsModule, RouterLink, AuthShellComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-auth-shell>
+      <div class="ww-auth-card lg:shadow-2xl">
+        <div class="mb-8 flex flex-col items-center text-center lg:items-start lg:text-left">
+          <div class="ww-logo-mark mb-4 lg:hidden">W</div>
+          <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Sign in</h1>
+          <p class="ww-muted mt-1">Welcome back — manage your home wallet</p>
+        </div>
+
+        <form class="space-y-5" (ngSubmit)="submit()">
+          <div>
+            <label class="ww-label normal-case" for="email">Email</label>
+            <input id="email" type="email" class="ww-input" placeholder="you@example.com" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required autocomplete="email" />
+          </div>
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label class="ww-label mb-0 normal-case" for="password">Password</label>
+              <a routerLink="/forgot-password" class="ww-link !text-xs !font-medium !normal-case">Forgot?</a>
+            </div>
+            <input id="password" [type]="showPassword() ? 'text' : 'password'" class="ww-input" placeholder="••••••••" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required autocomplete="current-password" />
+          </div>
+
+          @if (error()) {
+            <div class="rounded-xl border border-danger-500/30 bg-danger-soft px-4 py-3 text-sm text-danger-500">{{ error() }}</div>
+          }
+
+          <button type="submit" class="ww-btn-primary" [disabled]="loading()">
+            {{ loading() ? 'Signing in...' : 'Sign in' }}
+          </button>
+        </form>
+
+        <p class="mt-8 text-center text-sm text-zinc-500">
+          No account?
+          <a routerLink="/signup" class="ww-link ml-1 !normal-case">Create one</a>
+        </p>
+      </div>
+    </app-auth-shell>
+  `
+})
+export class LoginComponent {
+  private auth = inject(AuthService);
+  email = signal('');
+  password = signal('');
+  showPassword = signal(false);
+  loading = signal(false);
+  error = signal<string | null>(null);
+
+  async submit() {
+    this.error.set(null);
+    this.loading.set(true);
+    try {
+      const res = await this.auth.login({ email: this.email(), password: this.password() });
+      this.auth.navigateAfterLogin(res.user);
+    } catch (e: unknown) {
+      const err = e as { error?: { message?: string } };
+      this.error.set(err.error?.message ?? 'Sign in failed');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+}
