@@ -1,0 +1,91 @@
+import { computed, Injectable, signal } from '@angular/core';
+import { Balance, Transaction } from '../core/models/transaction.model';
+import { Category } from '../core/models/category.model';
+import { SavingsGoal } from '../core/models/savings-goal.model';
+
+export interface MonthlySummary {
+  income: number;
+  expense: number;
+  net: number;
+  count: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class WalletStore {
+  balance = signal<Balance | null>(null);
+  transactions = signal<Transaction[]>([]);
+  transactionsLoading = signal(false);
+  goals = signal<SavingsGoal[]>([]);
+  categories = signal<Category[]>([]);
+  monthlySummary = signal<MonthlySummary | null>(null);
+
+  totalIncome = computed(() => Number(this.balance()?.total_income ?? 0));
+  totalExpenses = computed(() => Number(this.balance()?.total_expenses ?? 0));
+  currentBalance = computed(() => Number(this.balance()?.current_balance ?? 0));
+  activeGoalsCount = computed(() => this.goals().filter((g) => !g.completed).length);
+  completedGoalsCount = computed(() => this.goals().filter((g) => g.completed).length);
+
+  setBalance(b: Balance | null) {
+    this.balance.set(b);
+  }
+
+  setTransactions(list: Transaction[]) {
+    this.transactions.set(list);
+  }
+
+  addTransaction(t: Transaction) {
+    this.transactions.update((list) => [t, ...list]);
+  }
+
+  updateTransaction(t: Transaction) {
+    this.transactions.update((list) => list.map((x) => (x.id === t.id ? t : x)));
+  }
+
+  removeTransaction(id: string) {
+    this.transactions.update((list) => list.filter((x) => x.id !== id));
+  }
+
+  setGoals(list: SavingsGoal[]) {
+    this.goals.set(list);
+  }
+
+  addGoal(g: SavingsGoal) {
+    this.goals.update((list) => [...list, g]);
+  }
+
+  updateGoal(g: SavingsGoal) {
+    this.goals.update((list) => list.map((x) => (x.id === g.id ? g : x)));
+  }
+
+  removeGoal(id: string) {
+    this.goals.update((list) => list.filter((x) => x.id !== id));
+  }
+
+  setCategories(list: Category[]) {
+    this.categories.set(list);
+  }
+
+  addCategory(c: Category) {
+    this.categories.update((list) => [...list, c]);
+  }
+
+  updateCategory(c: Category) {
+    this.categories.update((list) => list.map((x) => (x.id === c.id ? c : x)));
+  }
+
+  removeCategory(id: string) {
+    this.categories.update((list) => list.filter((x) => x.id !== id));
+  }
+
+  setMonthlySummary(s: MonthlySummary | null) {
+    this.monthlySummary.set(s);
+  }
+
+  resetAll() {
+    this.balance.set(null);
+    this.transactions.set([]);
+    this.goals.set([]);
+    this.categories.set([]);
+    this.monthlySummary.set(null);
+  }
+}

@@ -1,9 +1,26 @@
-@import 'tailwindcss/base';
-@import 'tailwindcss/components';
-@import 'tailwindcss/utilities';
+@import "tailwindcss";
+
+@theme {
+  --color-primary-500: #1d9e75;
+  --color-primary-600: #178564;
+  --color-secondary-500: #7f77dd;
+  --color-danger-500: #e24b4a;
+}
 
 * {
   @apply antialiased;
+}
+
+.ww-quick-add-sheet {
+  border-radius: 1.5rem 1.5rem 0 0;
+}
+
+.ww-toast-success .mdc-snackbar__surface {
+  background-color: #1d9e75 !important;
+}
+
+.ww-toast-error .mdc-snackbar__surface {
+  background-color: #e24b4a !important;
 }
 
 html {
