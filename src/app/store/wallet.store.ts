@@ -62,7 +62,7 @@ export class WalletStore {
   }
 
   setCategories(list: Category[]) {
-    this.categories.set(list);
+    this.categories.set(dedupeCategories(list));
   }
 
   addCategory(c: Category) {
@@ -88,4 +88,23 @@ export class WalletStore {
     this.categories.set([]);
     this.monthlySummary.set(null);
   }
+}
+
+/** Collapse duplicate global seed rows (same name + type, different ids). Prefer global over user copy. */
+function dedupeCategories(list: Category[]): Category[] {
+  const byKey = new Map<string, Category>();
+  for (const c of list) {
+    const key = `${c.name.trim().toLowerCase()}|${c.type}`;
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, c);
+      continue;
+    }
+    const existingGlobal = existing.user_id == null;
+    const nextGlobal = c.user_id == null;
+    if (!existingGlobal && nextGlobal) {
+      byKey.set(key, c);
+    }
+  }
+  return [...byKey.values()].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 }

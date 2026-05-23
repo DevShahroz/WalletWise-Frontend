@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +14,7 @@ import { Category } from '../../../core/models/category.model';
   imports: [FormsModule, MatIconModule, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="px-4 pb-8 pt-2 sm:px-6">
+    <div class="mx-auto w-full px-4 pb-8 pt-2 sm:px-6 lg:max-w-[600px]">
       <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-outline-variant" aria-hidden="true"></div>
       <div class="mb-5 flex items-center justify-between border-b-[0.5px] border-outline-variant pb-4">
         <h2 class="text-lg font-semibold text-on-surface">Add transaction</h2>
@@ -101,9 +101,25 @@ export class QuickAddComponent {
   note = signal('');
   saving = signal(false);
 
-  filteredCategories = computed(() =>
-    this.walletStore.categories().filter((c) => c.type === this.type() || c.type === 'both')
-  );
+  filteredCategories = computed(() => {
+    const txnType = this.type();
+    const seen = new Set<string>();
+    return this.walletStore.categories().filter((c) => {
+      if (c.type !== txnType && c.type !== 'both') return false;
+      if (seen.has(c.id)) return false;
+      seen.add(c.id);
+      return true;
+    });
+  });
+
+  constructor() {
+    effect(() => {
+      const selected = this.selectedCategory();
+      if (!selected) return;
+      const stillValid = this.filteredCategories().some((c) => c.id === selected.id);
+      if (!stillValid) this.selectedCategory.set(null);
+    });
+  }
 
   async save() {
     const amt = this.amount();
