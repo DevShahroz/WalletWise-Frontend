@@ -1,29 +1,43 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { WalletStore } from '../../../store/wallet.store';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { AmountInputComponent } from '../../../shared/components/amount-input/amount-input.component';
 import { Category } from '../../../core/models/category.model';
 
 @Component({
   selector: 'app-quick-add',
   standalone: true,
-  imports: [FormsModule, AmountInputComponent],
+  imports: [FormsModule, MatIconModule, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="px-4 pb-8 pt-2 sm:px-6">
-      <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden="true"></div>
-      <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Quick add</h2>
-      <p class="ww-muted mt-1">Log income or expense in seconds</p>
+      <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-outline-variant" aria-hidden="true"></div>
+      <div class="mb-5 flex items-center justify-between border-b-[0.5px] border-outline-variant pb-4">
+        <h2 class="text-lg font-semibold text-on-surface">Add transaction</h2>
+        <button type="button" class="p-1 text-on-surface-variant" (click)="sheetRef.dismiss()" aria-label="Close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <p class="ww-label">Amount</p>
+      <p class="text-3xl font-semibold tabular-nums text-primary">Rs {{ (amount() ?? 0) | number: '1.2-2' }}</p>
+      <input
+        type="number"
+        class="ww-input mt-2"
+        placeholder="0.00"
+        [ngModel]="amount()"
+        (ngModelChange)="amount.set($event ? +$event : null)"
+      />
 
       <div class="ww-segment mt-5">
         <button
           type="button"
           class="ww-segment-btn"
-          [class.bg-danger-500]="type() === 'expense'"
-          [class.text-white]="type() === 'expense'"
+          [class.ww-segment-btn-active-purple]="type() === 'expense'"
           [class.ww-segment-btn-inactive]="type() !== 'expense'"
           (click)="type.set('expense')"
         >
@@ -32,8 +46,7 @@ import { Category } from '../../../core/models/category.model';
         <button
           type="button"
           class="ww-segment-btn"
-          [class.bg-primary-500]="type() === 'income'"
-          [class.text-white]="type() === 'income'"
+          [class.ww-segment-btn-active-purple]="type() === 'income'"
           [class.ww-segment-btn-inactive]="type() !== 'income'"
           (click)="type.set('income')"
         >
@@ -41,19 +54,18 @@ import { Category } from '../../../core/models/category.model';
         </button>
       </div>
 
-      <div class="mt-6">
-        <app-amount-input [(amount)]="amount" />
-      </div>
-
       <p class="ww-label mt-5">Category</p>
       <div class="flex flex-wrap gap-2">
         @for (cat of filteredCategories(); track cat.id) {
           <button
             type="button"
-            class="rounded-full px-3 py-1.5 text-xs font-medium transition"
-            [class.ring-2]="selectedCategory()?.id === cat.id"
-            [class.ring-primary-500]="selectedCategory()?.id === cat.id"
-            [style.background-color]="cat.color + '22'"
+            class="rounded-full border-[0.5px] px-3 py-1.5 text-xs font-medium transition"
+            [class.border-primary]="selectedCategory()?.id === cat.id"
+            [class.bg-purple-soft]="selectedCategory()?.id === cat.id"
+            [class.text-primary]="selectedCategory()?.id === cat.id"
+            [class.border-outline-variant]="selectedCategory()?.id !== cat.id"
+            [class.bg-surface-container-low]="selectedCategory()?.id !== cat.id"
+            [class.text-on-surface-variant]="selectedCategory()?.id !== cat.id"
             (click)="selectedCategory.set(cat)"
           >
             {{ cat.name }}
@@ -65,24 +77,20 @@ import { Category } from '../../../core/models/category.model';
       <input
         id="note"
         class="ww-input"
-        placeholder="What was this for?"
+        placeholder="Add a note (optional)"
         [ngModel]="note()"
         (ngModelChange)="note.set($event)"
       />
 
-      <button
-        type="button"
-        class="ww-btn-primary mt-6"
-        [disabled]="saving() || !amount()"
-        (click)="save()"
-      >
+      <button type="button" class="ww-btn-primary mt-6 gap-2" [disabled]="saving() || !amount()" (click)="save()">
+        <mat-icon class="!text-[20px]">check_circle</mat-icon>
         {{ saving() ? 'Saving...' : 'Save transaction' }}
       </button>
     </div>
   `
 })
 export class QuickAddComponent {
-  private sheetRef = inject(MatBottomSheetRef);
+  sheetRef = inject(MatBottomSheetRef);
   private walletStore = inject(WalletStore);
   private txService = inject(TransactionService);
   private toast = inject(ToastService);

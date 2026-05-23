@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
       class="inline-flex h-10 w-10 items-center justify-center rounded-full text-white"
       [style.background-color]="color()"
     >
-      <mat-icon class="!text-[20px] !h-5 !w-5">{{ icon() }}</mat-icon>
+      <mat-icon class="!text-[20px] !h-5 !w-7">{{ icon() }}</mat-icon>
     </span>
   `
 })
