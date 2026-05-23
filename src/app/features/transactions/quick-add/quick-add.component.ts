@@ -118,8 +118,13 @@ export class QuickAddComponent {
         date: new Date().toISOString().slice(0, 10)
       });
       this.walletStore.addTransaction(created);
-      const balance = await this.txService.getBalance();
+      const now = new Date();
+      const [balance, stats] = await Promise.all([
+        this.txService.getBalance(),
+        this.txService.getMonthlyStats(now.getFullYear(), now.getMonth() + 1)
+      ]);
       this.walletStore.setBalance(balance);
+      this.walletStore.setMonthlySummary(stats);
       this.toast.success('Transaction saved');
       this.sheetRef.dismiss();
     } catch {

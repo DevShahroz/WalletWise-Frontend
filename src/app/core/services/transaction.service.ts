@@ -7,8 +7,15 @@ import { MonthlySummary } from '../../store/wallet.store';
 export class TransactionService {
   private api = inject(ApiService);
 
-  list(filters: Record<string, string | number | undefined> = {}) {
-    return this.api.get<PaginatedTransactions>('/transactions', filters);
+  async list(filters: Record<string, string | number | undefined> = {}) {
+    const data = await this.api.get<PaginatedTransactions | Transaction[]>('/transactions', filters);
+    if (Array.isArray(data)) {
+      return { transactions: data, total: data.length };
+    }
+    return {
+      transactions: data?.transactions ?? [],
+      total: data?.total ?? data?.transactions?.length ?? 0
+    };
   }
 
   getById(id: string) {
