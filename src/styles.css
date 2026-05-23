@@ -543,9 +543,64 @@ html.dark .ww-menu-icon-purple {
   color: var(--ww-purple);
 }
 
+/* Transaction list date filters */
+.ww-date-filter {
+  @apply space-y-3 rounded-xl border-[0.5px] border-outline-variant bg-surface-container-lowest p-4;
+}
+
+html.dark .ww-date-filter {
+  background: var(--ww-surface);
+  border-color: var(--ww-border);
+}
+
+.ww-date-filter-title {
+  @apply flex items-center gap-2 text-sm font-semibold text-on-surface;
+}
+
+html.dark .ww-date-filter-title {
+  color: var(--ww-text);
+}
+
+.ww-date-filter-grid {
+  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+}
+
+.ww-date-filter-input {
+  color-scheme: light;
+  min-height: 3rem;
+}
+
+html.dark .ww-date-filter-input {
+  color-scheme: dark;
+  color: var(--ww-text);
+  background-color: var(--ww-surface-raised);
+  border-color: var(--ww-border);
+}
+
+html.dark .ww-date-filter-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+.ww-date-filter-clear {
+  @apply text-xs font-medium text-secondary underline-offset-2 hover:underline;
+}
+
+html.dark .ww-date-filter-clear {
+  color: var(--ww-purple-accent);
+}
+
+.ww-tx-date {
+  @apply text-xs font-medium text-on-surface-variant;
+}
+
+html.dark .ww-tx-date {
+  color: var(--ww-text-muted);
+}
+
 /* Transaction date group */
 .ww-date-group {
-  @apply mb-2 rounded-md bg-surface-container px-3 py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant;
+  @apply mb-2 px-1 text-xs font-semibold text-on-surface-variant;
 }
 
 html.dark .ww-date-group {

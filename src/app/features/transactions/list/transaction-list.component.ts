@@ -8,6 +8,12 @@ import { TransactionRowComponent } from '../../../shared/components/transaction-
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { Transaction } from '../../../core/models/transaction.model';
 import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
+import {
+  currentYearMonth,
+  formatTransactionGroupLabel,
+  formatYearMonthLabel,
+  yearMonthFromDate
+} from '../../../core/utils/date.utils';
 
 @Component({
   selector: 'app-transaction-list',
@@ -63,6 +69,40 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
         }
       </div>
 
+      <div class="ww-date-filter">
+        <p class="ww-date-filter-title">
+          <mat-icon class="text-secondary">calendar_month</mat-icon>
+          Filter by date
+        </p>
+        <div class="ww-date-filter-grid">
+          <div>
+            <label class="ww-label" for="tx-filter-month">Month</label>
+            <input
+              id="tx-filter-month"
+              type="month"
+              class="ww-input ww-date-filter-input"
+              [ngModel]="viewMonth()"
+              (ngModelChange)="onMonthChange($event)"
+            />
+          </div>
+          <div>
+            <label class="ww-label" for="tx-filter-day">Specific day</label>
+            <input
+              id="tx-filter-day"
+              type="date"
+              class="ww-input ww-date-filter-input"
+              [ngModel]="filterDay() ?? ''"
+              (ngModelChange)="onDayChange($event)"
+              [min]="dayMin()"
+              [max]="dayMax()"
+            />
+          </div>
+        </div>
+        @if (filterDay()) {
+          <button type="button" class="ww-date-filter-clear" (click)="clearDayFilter()">Clear day · show full month</button>
+        }
+      </div>
+
       @if (grouped().length === 0) {
         <app-empty-state
           icon="receipt_long"
@@ -73,7 +113,7 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
         />
       }
 
-      @for (group of grouped(); track group.label) {
+      @for (group of grouped(); track group.dateKey) {
         <div>
           <p class="ww-date-group">{{ group.label }}</p>
           <div class="ww-card overflow-hidden">
@@ -84,9 +124,9 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
         </div>
       }
 
-      <p class="flex items-center justify-center gap-2 py-4 text-center text-xs text-on-surface-variant">
+      <p class="flex items-center justify-center gap-2 py-4 text-center text-xs ww-muted">
         <mat-icon class="!text-[16px]">history</mat-icon>
-        Viewing transactions from the last 30 days
+        {{ filterSummary() }}
       </p>
 
       @if (hasMore()) {
@@ -102,25 +142,45 @@ export class TransactionListComponent implements OnInit {
 
   filterChips = [
     { id: 'all' as const, label: 'All' },
-    { id: 'month' as const, label: 'This month' },
     { id: 'income' as const, label: 'Income' },
     { id: 'expense' as const, label: 'Expenses' }
   ];
 
-  filterType = signal<'all' | 'month' | 'income' | 'expense'>('all');
+  filterType = signal<'all' | 'income' | 'expense'>('all');
+  viewMonth = signal(currentYearMonth());
+  filterDay = signal<string | null>(null);
   search = signal('');
   page = signal(1);
   hasMore = signal(false);
 
+  monthLabel = computed(() => formatYearMonthLabel(this.viewMonth()));
+
+  dayMin = computed(() => `${this.viewMonth()}-01`);
+
+  dayMax = computed(() => {
+    const [y, m] = this.viewMonth().split('-').map(Number);
+    const last = new Date(y, m, 0).getDate();
+    return `${this.viewMonth()}-${String(last).padStart(2, '0')}`;
+  });
+
+  filterSummary = computed(() => {
+    if (this.filterDay()) {
+      return `Showing transactions on ${formatTransactionGroupLabel(this.filterDay()!)}`;
+    }
+    return `Showing transactions for ${this.monthLabel()}`;
+  });
+
   grouped = computed(() => {
-    let list = this.walletStore.transactions();
+    const ym = this.viewMonth();
+    const day = this.filterDay();
+    let list = this.walletStore.transactions().filter((x) => {
+      const key = x.date.slice(0, 10);
+      if (day) return key === day;
+      return key.startsWith(ym);
+    });
     const ft = this.filterType();
     if (ft === 'income' || ft === 'expense') {
       list = list.filter((x) => x.type === ft);
-    } else if (ft === 'month') {
-      const now = new Date();
-      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      list = list.filter((x) => x.date.startsWith(ym));
     }
     const q = this.search().toLowerCase();
     if (q) {
@@ -132,27 +192,41 @@ export class TransactionListComponent implements OnInit {
     }
     const map = new Map<string, Transaction[]>();
     list.forEach((tx) => {
-      const label = this.groupLabel(tx.date);
-      if (!map.has(label)) map.set(label, []);
-      map.get(label)!.push(tx);
+      const dateKey = tx.date.slice(0, 10);
+      if (!map.has(dateKey)) map.set(dateKey, []);
+      map.get(dateKey)!.push(tx);
     });
-    return [...map.entries()].map(([label, items]) => ({ label, items }));
+    return [...map.entries()]
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([dateKey, items]) => ({
+        dateKey,
+        label: formatTransactionGroupLabel(dateKey),
+        items
+      }));
   });
 
   ngOnInit() {
     void this.reload();
   }
 
-  groupLabel(isoDate: string): string {
-    const today = new Date().toISOString().slice(0, 10);
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    if (isoDate === today) return 'Today';
-    if (isoDate === yesterday) return 'Yesterday';
-    return new Date(isoDate + 'T12:00:00').toLocaleDateString('en-PK', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
+  onMonthChange(ym: string) {
+    if (!ym) return;
+    this.viewMonth.set(ym);
+    const day = this.filterDay();
+    if (day && !day.startsWith(ym)) {
+      this.filterDay.set(null);
+    }
+  }
+
+  onDayChange(value: string) {
+    this.filterDay.set(value?.trim() ? value.slice(0, 10) : null);
+    if (value) {
+      this.viewMonth.set(yearMonthFromDate(value));
+    }
+  }
+
+  clearDayFilter() {
+    this.filterDay.set(null);
   }
 
   onSearch(v: string) {

@@ -3,12 +3,12 @@ import { RouterLink } from '@angular/router';
 import { Transaction } from '../../../core/models/transaction.model';
 import { CategoryIconComponent } from '../category-icon/category-icon.component';
 import { CurrencyRsPipe } from '../../pipes/currency-rs.pipe';
-import { RelativeDatePipe } from '../../pipes/relative-date.pipe';
+import { TransactionDatePipe } from '../../pipes/transaction-date.pipe';
 
 @Component({
   selector: 'app-transaction-row',
   standalone: true,
-  imports: [CategoryIconComponent, CurrencyRsPipe, RelativeDatePipe, RouterLink],
+  imports: [CategoryIconComponent, CurrencyRsPipe, TransactionDatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a
@@ -33,19 +33,20 @@ import { RelativeDatePipe } from '../../pipes/relative-date.pipe';
           <p class="truncate font-medium text-on-surface dark:text-white">
             {{ transaction().note || transaction().category?.name || 'Transaction' }}
           </p>
-          @if (transaction().category?.name) {
-            <span
-              class="ww-category-chip"
-              [class.bg-success-soft]="transaction().type === 'income'"
-              [class.text-custom-teal]="transaction().type === 'income'"
-              [class.bg-surface-container]="transaction().type === 'expense'"
-              [class.text-on-surface-variant]="transaction().type === 'expense'"
-            >
-              {{ transaction().category?.name }}
-            </span>
-          } @else {
-            <p class="mt-0.5 text-xs text-on-surface-variant">{{ transaction().date | relativeDate }}</p>
-          }
+          <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+            @if (transaction().category?.name) {
+              <span
+                class="ww-category-chip !mt-0"
+                [class.bg-success-soft]="transaction().type === 'income'"
+                [class.text-custom-teal]="transaction().type === 'income'"
+                [class.bg-surface-container]="transaction().type === 'expense'"
+                [class.text-on-surface-variant]="transaction().type === 'expense'"
+              >
+                {{ transaction().category?.name }}
+              </span>
+            }
+            <time class="ww-tx-date" [attr.datetime]="transaction().date">{{ transaction().date | transactionDate }}</time>
+          </div>
         </div>
       </div>
       <p
