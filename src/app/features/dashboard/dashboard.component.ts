@@ -77,14 +77,14 @@ interface ExpensePoint {
             <div class="ww-stat-icon ww-stat-icon-teal">
               <mat-icon class="!text-[20px]">savings</mat-icon>
             </div>
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Saved this month</p>
+            <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Total Goals Savings</p>
             <p class="mt-1 text-lg font-semibold tabular-nums text-on-surface">{{ savedTotal() | currencyRs }}</p>
           </div>
         </div>
 
         <div class="ww-card-padded">
           <div class="ww-section-header !mb-3">
-            <h2 class="text-base font-semibold text-on-surface">Spending overview</h2>
+            <h2 class="text-base font-semibold text-on-surface">Monthly spendings</h2>
             <span class="text-xs text-on-surface-variant">Last 6 months</span>
           </div>
           <div class="h-44 w-full sm:h-52">
