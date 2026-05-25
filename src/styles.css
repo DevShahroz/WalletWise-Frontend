@@ -664,6 +664,17 @@ html.dark .ww-brand-bar .text-primary {
   color: var(--ww-text);
 }
 
+/* ── Chart empty state ── */
+
+.ww-chart-empty {
+  @apply flex min-h-48 items-center justify-center rounded-lg border border-dashed border-outline-variant px-4 py-10 text-center text-sm text-on-surface-variant;
+}
+
+html.dark .ww-chart-empty {
+  border-color: var(--ww-border);
+  color: var(--ww-text-muted);
+}
+
 /* ── Empty state ── */
 
 .ww-empty {

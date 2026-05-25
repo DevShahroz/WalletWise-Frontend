@@ -4,7 +4,10 @@ import { BaseChartDirective } from 'ng2-charts';
 
 import { ChartConfiguration } from 'chart.js';
 
+import { CategoryService } from '../../core/services/category.service';
 import { ReportsService } from '../../core/services/reports.service';
+import { formatYearMonthLabel } from '../../core/utils/date.utils';
+import { WalletStore } from '../../store/wallet.store';
 
 import { CurrencyRsPipe } from '../../shared/pipes/currency-rs.pipe';
 
@@ -60,45 +63,41 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
 
       <div class="ww-stat-grid lg:grid-cols-3">
         <div class="ww-stat-card">
-          <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Income</p>
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Income</p>
           <p class="mt-2 text-2xl font-bold tabular-nums text-custom-teal">{{ summary()?.income | currencyRs }}</p>
         </div>
         <div class="ww-stat-card">
-          <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Expenses</p>
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Expenses</p>
           <p class="mt-2 text-2xl font-bold tabular-nums text-danger-500">{{ summary()?.expenses | currencyRs }}</p>
         </div>
         <div class="ww-stat-card sm:col-span-2 lg:col-span-1">
-          <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Net balance</p>
-          <p class="mt-2 text-2xl font-bold tabular-nums text-zinc-900">{{ summary()?.net | currencyRs }}</p>
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Net balance</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums text-on-surface dark:text-white">{{ summary()?.net | currencyRs }}</p>
         </div>
       </div>
 
 
 
       <div class="ww-card-padded">
-
         <h2 class="mb-4 font-semibold text-slate-900 dark:text-white">Income vs expense</h2>
-
-        <div class="h-48 w-full sm:h-56 md:h-64">
-
-          <canvas baseChart [data]="barData()" [options]="chartOptions" type="bar"></canvas>
-
-        </div>
-
+        @if (hasBarChart()) {
+          <div class="h-48 w-full sm:h-56 md:h-64">
+            <canvas baseChart [data]="barData()" [options]="chartOptions" type="bar"></canvas>
+          </div>
+        } @else {
+          <p class="ww-chart-empty">{{ emptyMonthMessage() }}</p>
+        }
       </div>
 
-
-
       <div class="ww-card-padded">
-
         <h2 class="mb-4 font-semibold text-slate-900 dark:text-white">Spending by category</h2>
-
-        <div class="mx-auto h-56 w-full max-w-sm sm:h-64 md:max-w-md">
-
-          <canvas baseChart [data]="doughnutData()" [options]="doughnutOptions" type="doughnut"></canvas>
-
-        </div>
-
+        @if (hasCategoryChart()) {
+          <div class="mx-auto h-56 w-full max-w-sm sm:h-64 md:max-w-md">
+            <canvas baseChart [data]="doughnutData()" [options]="doughnutOptions" type="doughnut"></canvas>
+          </div>
+        } @else {
+          <p class="ww-chart-empty">{{ emptyMonthMessage() }}</p>
+        }
       </div>
 
 
@@ -118,14 +117,18 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
 export class ReportsComponent implements OnInit {
 
   private reports = inject(ReportsService);
+  private categoryService = inject(CategoryService);
+  private walletStore = inject(WalletStore);
 
   period = signal(new Date().toISOString().slice(0, 7));
 
   summary = signal<{ income: number; expenses: number; net: number } | null>(null);
 
   barData = signal<ChartConfiguration['data']>({ labels: [], datasets: [] });
-
   doughnutData = signal<ChartConfiguration['data']>({ labels: [], datasets: [] });
+  hasBarChart = signal(false);
+  hasCategoryChart = signal(false);
+  emptyMonthMessage = () => `No data to show for ${formatYearMonthLabel(this.period())}.`;
 
 
 
@@ -154,9 +157,10 @@ export class ReportsComponent implements OnInit {
 
 
   ngOnInit() {
-
+    if (this.walletStore.categories().length === 0) {
+      void this.categoryService.list().then((cats) => this.walletStore.setCategories(cats));
+    }
     void this.load();
-
   }
 
 
@@ -175,43 +179,67 @@ export class ReportsComponent implements OnInit {
 
     const [y, m] = this.period().split('-').map(Number);
 
-    const summary = await this.reports.monthlySummary(y, m);
+    const summary = (await this.reports.monthlySummary(y, m)) as {
+      income: number;
+      expenses: number;
+      net: number;
+    };
+    this.summary.set(summary);
 
-    this.summary.set(summary as { income: number; expenses: number; net: number });
+    const monthLabel = formatYearMonthLabel(this.period());
+    const income = Number(summary.income ?? 0);
+    const expenses = Number(summary.expenses ?? 0);
+    const hasActivity = income > 0 || expenses > 0;
+    this.hasBarChart.set(hasActivity);
+    if (hasActivity) {
+      this.barData.set({
+        labels: [monthLabel],
+        datasets: [
+          { label: 'Income', data: [income], backgroundColor: '#1D9E75', borderRadius: 6 },
+          { label: 'Expense', data: [expenses], backgroundColor: '#E24B4A', borderRadius: 6 }
+        ]
+      });
+    } else {
+      this.barData.set({ labels: [], datasets: [] });
+    }
 
     const start = `${y}-${String(m).padStart(2, '0')}-01`;
-
     const end = new Date(y, m, 0).toISOString().slice(0, 10);
-
-    const breakdown = (await this.reports.categoryBreakdown(start, end)) as { category: string; total: number }[];
-
-    this.doughnutData.set({
-
-      labels: breakdown.map((b) => b.category),
-
-      datasets: [{ data: breakdown.map((b) => b.total), backgroundColor: ['#1D9E75', '#7F77DD', '#E24B4A', '#f59e0b', '#64748b'] }]
-
-    });
-
-    const series = (await this.reports.incomeVsExpense('month', 6)) as { period: string; income: number; expense: number }[];
-
-    this.barData.set({
-
-      labels: series.map((s) => s.period),
-
-      datasets: [
-
-        { label: 'Income', data: series.map((s) => s.income), backgroundColor: '#1D9E75', borderRadius: 6 },
-
-        { label: 'Expense', data: series.map((s) => s.expense), backgroundColor: '#E24B4A', borderRadius: 6 }
-
-      ]
-
-    });
-
+    const breakdown = (await this.reports.categoryBreakdown(start, end)) as {
+      category: string;
+      category_name?: string;
+      total: number;
+    }[];
+    const chartBreakdown = breakdown.filter((b) => Number(b.total) > 0);
+    this.hasCategoryChart.set(chartBreakdown.length > 0);
+    if (chartBreakdown.length > 0) {
+      this.doughnutData.set({
+        labels: chartBreakdown.map((b) => this.resolveCategoryLabel(b.category_name ?? b.category)),
+        datasets: [
+          {
+            data: chartBreakdown.map((b) => b.total),
+            backgroundColor: ['#1D9E75', '#7F77DD', '#E24B4A', '#f59e0b', '#64748b', '#06b6d4', '#ec4899']
+          }
+        ]
+      });
+    } else {
+      this.doughnutData.set({ labels: [], datasets: [] });
+    }
   }
 
 
+
+  /** Maps API category id to name when backend embed is missing */
+  private resolveCategoryLabel(value: string): string {
+    const trimmed = value?.trim();
+    if (!trimmed) return 'Uncategorized';
+    const fromStore = this.walletStore.categories().find((c) => c.id === trimmed);
+    if (fromStore) return fromStore.name;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) {
+      return 'Uncategorized';
+    }
+    return trimmed;
+  }
 
   async exportCsv() {
 
