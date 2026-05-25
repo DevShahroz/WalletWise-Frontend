@@ -664,6 +664,28 @@ html.dark .ww-brand-bar .text-primary {
   color: var(--ww-text);
 }
 
+/* Theme switch (settings) */
+.ww-theme-switch {
+  @apply relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-outline-variant p-0.5 transition-colors duration-200;
+}
+
+.ww-theme-switch-on {
+  @apply bg-accent-purple;
+}
+
+html.dark .ww-theme-switch:not(.ww-theme-switch-on) {
+  background: var(--ww-border);
+}
+
+.ww-theme-switch-knob {
+  @apply block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ease-out;
+  transform: translateX(0);
+}
+
+.ww-theme-switch-on .ww-theme-switch-knob {
+  transform: translateX(1.25rem);
+}
+
 /* ── Chart empty state ── */
 
 .ww-chart-empty {

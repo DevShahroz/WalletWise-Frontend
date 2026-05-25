@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthStore } from '../../store/auth.store';
@@ -55,21 +55,17 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
           <span class="text-sm text-on-surface-variant">English</span>
           <mat-icon class="!text-[20px] text-on-surface-variant">chevron_right</mat-icon>
         </div>
-        <button type="button" class="ww-settings-row" (click)="theme.toggle()">
+        <button type="button" class="ww-settings-row" (click)="toggleTheme()" [attr.aria-pressed]="isDark()">
           <div class="ww-menu-icon ww-menu-icon-purple">
             <mat-icon>dark_mode</mat-icon>
           </div>
           <span class="flex-1 text-left text-sm font-medium text-on-surface">Dark mode</span>
           <span
-            class="relative h-6 w-11 rounded-full transition"
-            [class.bg-accent-purple]="theme.isDark()"
-            [class.bg-outline-variant]="!theme.isDark()"
+            class="ww-theme-switch"
+            [class.ww-theme-switch-on]="isDark()"
+            aria-hidden="true"
           >
-            <span
-              class="absolute top-0.5 h-5 w-7 rounded-full bg-white shadow transition"
-              [class.left-0.5]="!theme.isDark()"
-              [class.left-[1.35rem]]="theme.isDark()"
-            ></span>
+            <span class="ww-theme-switch-knob"></span>
           </span>
         </button>
       </div>
@@ -81,7 +77,7 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
             <mat-icon>category</mat-icon>
           </div>
           <span class="flex-1 text-sm font-medium text-on-surface">Manage categories</span>
-          <mat-icon class="!text-[20px] text-on-surface-variant">chevron_right</mat-icon>
+          <mat-icon class="text-[20px]! text-on-surface-variant">chevron_right</mat-icon>
         </a>
         <a routerLink="/settings/budget" class="ww-settings-row">
           <div class="ww-menu-icon ww-menu-icon-teal">
@@ -110,8 +106,23 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
 })
 export class SettingsComponent {
   authStore = inject(AuthStore);
-  theme = inject(ThemeService);
+  private theme = inject(ThemeService);
   private auth = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
+
+  /** Local alias so OnPush template tracks theme signal updates */
+  readonly isDark = this.theme.isDark;
+
+  constructor() {
+    effect(() => {
+      this.isDark();
+      this.cdr.markForCheck();
+    });
+  }
+
+  toggleTheme(): void {
+    this.theme.toggle();
+  }
 
   initials() {
     const name = this.authStore.currentUser()?.full_name ?? '?';
