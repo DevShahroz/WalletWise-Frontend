@@ -640,6 +640,57 @@ html.dark .ww-fab {
   }
 }
 
+.ww-home-loader {
+  @apply relative flex min-h-[18rem] flex-col items-center justify-center overflow-hidden rounded-2xl border-[0.5px] border-outline-variant bg-surface-container-low px-6 text-center;
+}
+
+.ww-home-loader-ring {
+  @apply mb-4 h-16 w-16 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary;
+}
+
+.ww-home-loader-icon {
+  @apply mb-2 text-[30px] text-primary;
+}
+
+.ww-home-loader-title {
+  @apply text-base font-semibold text-on-surface;
+}
+
+.ww-home-loader-subtitle {
+  @apply mt-1 text-sm text-on-surface-variant;
+}
+
+html.dark .ww-home-loader {
+  background: var(--ww-surface);
+  border-color: var(--ww-border-subtle);
+}
+
+.ww-chart-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.ww-chart-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.ww-chart-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(122 117 130 / 0.35);
+}
+
+.ww-chart-y-rail {
+  @apply flex shrink-0 flex-col justify-between border-r-[0.5px] border-outline-variant bg-surface-container-lowest py-2 pr-1.5 pl-0 text-right text-[10px] text-on-surface-variant;
+  min-width: 2.75rem;
+}
+
+html.dark .ww-chart-y-rail {
+  background: var(--ww-surface);
+  border-color: var(--ww-border-subtle);
+  color: var(--ww-text-muted);
+}
+
 /* ── Nav ── */
 
 .ww-nav-active {

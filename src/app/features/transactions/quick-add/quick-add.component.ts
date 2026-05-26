@@ -130,6 +130,13 @@ export class QuickAddComponent {
   async save() {
     const amt = this.amount();
     if (!amt) return;
+    if (this.type() === 'expense') {
+      const balance = await this.ensureCurrentBalance();
+      if (amt > balance) {
+        this.toast.error('Insufficient balance. You cannot record this expense.');
+        return;
+      }
+    }
     this.saving.set(true);
     try {
       const created = await this.txService.create({
@@ -153,6 +160,19 @@ export class QuickAddComponent {
       this.toast.error('Could not save transaction');
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  private async ensureCurrentBalance(): Promise<number> {
+    if (this.walletStore.balance()) {
+      return Number(this.walletStore.currentBalance() ?? 0);
+    }
+    try {
+      const latest = await this.txService.getBalance();
+      this.walletStore.setBalance(latest);
+      return Number(latest.current_balance ?? 0);
+    } catch {
+      return Number(this.walletStore.currentBalance() ?? 0);
     }
   }
 }

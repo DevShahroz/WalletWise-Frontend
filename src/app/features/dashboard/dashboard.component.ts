@@ -20,7 +20,6 @@ import { CategoryService } from '../../core/services/category.service';
 import { ReportsService } from '../../core/services/reports.service';
 import { BalanceCardComponent } from '../../shared/components/balance-card/balance-card.component';
 import { TransactionRowComponent } from '../../shared/components/transaction-row/transaction-row.component';
-import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 import { CurrencyRsPipe } from '../../shared/pipes/currency-rs.pipe';
 import { MobileHeaderComponent } from '../../shared/layout/mobile-header/mobile-header.component';
 import { PageHeaderComponent } from '../../shared/layout/page-header/page-header.component';
@@ -39,7 +38,6 @@ interface ExpensePoint {
   imports: [
     BalanceCardComponent,
     TransactionRowComponent,
-    SkeletonLoaderComponent,
     CurrencyRsPipe,
     RouterLink,
     BaseChartDirective,
@@ -60,8 +58,12 @@ interface ExpensePoint {
       />
 
       @if (loading()) {
-        <app-skeleton-loader type="card" />
-        <app-skeleton-loader type="chart" />
+        <section class="ww-home-loader" aria-live="polite" aria-busy="true">
+          <div class="ww-home-loader-ring" aria-hidden="true"></div>
+          <mat-icon class="ww-home-loader-icon" aria-hidden="true">account_balance_wallet</mat-icon>
+          <p class="ww-home-loader-title">Loading your wallet</p>
+          <p class="ww-home-loader-subtitle">Preparing balances, goals, and recent activity...</p>
+        </section>
       } @else {
         <app-balance-card [balance]="walletStore.balance()" />
 
@@ -85,11 +87,43 @@ interface ExpensePoint {
         <div class="ww-card-padded">
           <div class="ww-section-header !mb-3">
             <h2 class="text-base font-semibold text-on-surface">Monthly spendings</h2>
-            <span class="text-xs text-on-surface-variant">Last 6 months</span>
+            <span class="text-xs text-on-surface-variant">{{ chartRangeDetail() }}</span>
+          </div>
+          <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-[auto,1fr]">
+            <select class="ww-input py-2" [value]="chartMode()" (change)="onChartModeChange($event)">
+              <option value="month">Whole month (days)</option>
+              <option value="sixMonths">Last 6 months</option>
+              <option value="year">Whole year</option>
+            </select>
+            @if (chartMode() === 'month') {
+              <input type="month" class="ww-input py-2" [value]="selectedMonth()" (change)="onMonthChange($event)" />
+            } @else if (chartMode() === 'year') {
+              <input
+                type="number"
+                min="2000"
+                max="2100"
+                class="ww-input py-2"
+                [value]="selectedYear()"
+                (change)="onYearChange($event)"
+              />
+            }
           </div>
           <div class="h-44 w-full sm:h-52">
             @if (hasChartData()) {
-              <canvas baseChart [data]="chartData()" [options]="chartOptions()" type="bar"></canvas>
+              <div class="flex h-full w-full overflow-hidden">
+                @if (chartMode() === 'month') {
+                  <div class="ww-chart-y-rail" aria-hidden="true">
+                    @for (mark of yAxisMarks(); track mark) {
+                      <span>{{ mark }}</span>
+                    }
+                  </div>
+                }
+                <div class="h-full min-w-0 flex-1" [class.ww-chart-scroll]="chartMode() === 'month'">
+                  <div class="h-full w-full" [style.min-width.px]="chartMinWidth() || null">
+                    <canvas baseChart [data]="chartData()" [options]="chartOptions()" type="bar"></canvas>
+                  </div>
+                </div>
+              </div>
             } @else {
               <div class="flex h-full items-center justify-center">
                 <p class="text-sm text-on-surface-variant">No spending data for this period</p>
@@ -137,6 +171,9 @@ export class DashboardComponent implements OnInit {
   monthExpense = signal(0);
   savedTotal = signal(0);
   hasChartData = signal(false);
+  chartMode = signal<'month' | 'sixMonths' | 'year'>('sixMonths');
+  selectedMonth = signal(new Date().toISOString().slice(0, 7));
+  selectedYear = signal(new Date().getFullYear());
   private expenseSeries = signal<ExpensePoint[]>([]);
   chartData = signal<ChartConfiguration<'bar'>['data']>({ labels: [], datasets: [] });
   chartOptions = signal<ChartConfiguration<'bar'>['options']>(this.buildChartOptions(false));
@@ -153,6 +190,26 @@ export class DashboardComponent implements OnInit {
 
   recent = computed(() => this.walletStore.transactions().slice(0, 5));
   fullName = () => this.authStore.currentUser()?.full_name?.trim() || 'WalletWise';
+  chartRangeDetail = computed(() => {
+    const mode = this.chartMode();
+    if (mode === 'month') return `Daily for ${this.selectedMonth()}`;
+    if (mode === 'year') return `${this.selectedYear()}`;
+    return 'Last 6 months';
+  });
+  /** Wider canvas in month mode so every day label has room (scroll on small screens). */
+  chartMinWidth = computed(() => {
+    if (this.chartMode() !== 'month') return 0;
+    const days = this.expenseSeries().length;
+    if (!days) return 0;
+    return days * 30;
+  });
+  yAxisMarks = computed(() => {
+    const expenses = this.expenseSeries().map((x) => x.expense);
+    const max = Math.max(...expenses, 0);
+    const top = this.roundUpAxis(max);
+    const mid = Math.round(top / 2);
+    return [top, mid, 0];
+  });
 
   async ngOnInit() {
     await this.waitForAuth();
@@ -174,12 +231,11 @@ export class DashboardComponent implements OnInit {
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
 
-    const [balanceR, statsR, goalsR, catsR, seriesR, goalsListR] = await Promise.allSettled([
+    const [balanceR, statsR, goalsR, catsR, goalsListR] = await Promise.allSettled([
       this.txService.getBalance(),
       this.txService.getMonthlyStats(year, month),
       this.savingsService.getSummary(),
       this.categoryService.list(),
-      this.reportsService.incomeVsExpense('month', 6),
       this.savingsService.list()
     ]);
 
@@ -208,15 +264,7 @@ export class DashboardComponent implements OnInit {
       this.walletStore.setCategories(catsR.value);
     }
 
-    if (seriesR.status === 'fulfilled') {
-      const raw = seriesR.value as { period: string; income: number; expense: number }[];
-      const filled = this.fillLastMonths(raw, 6);
-      this.expenseSeries.set(filled);
-      this.applyChartColors(this.theme.isDark());
-    } else {
-      this.expenseSeries.set(this.fillLastMonths([], 6));
-      this.applyChartColors(this.theme.isDark());
-    }
+    await this.loadSpendChartData();
 
     this.loading.set(false);
     this.cdr.markForCheck();
@@ -266,24 +314,37 @@ export class DashboardComponent implements OnInit {
   }
 
   private buildChartOptions(dark: boolean): ChartConfiguration<'bar'>['options'] {
+    const isMonthMode = this.chartMode() === 'month';
+    const yMax = isMonthMode ? this.yAxisMarks()[0] : undefined;
     return {
       responsive: true,
       maintainAspectRatio: false,
+      layout: isMonthMode ? { padding: { left: 0, right: 8, top: 6, bottom: 0 } } : undefined,
       plugins: { legend: { display: false } },
       scales: {
         x: {
           grid: { display: false },
           border: { display: false },
-          ticks: { color: dark ? '#9b94a5' : '#7a7582', font: { size: 11 } }
+          ticks: {
+            color: dark ? '#9b94a5' : '#7a7582',
+            font: { size: isMonthMode ? 10 : 11 },
+            autoSkip: !isMonthMode,
+            maxRotation: 0,
+            minRotation: 0,
+            padding: isMonthMode ? 10 : 4,
+            maxTicksLimit: isMonthMode ? undefined : 12
+          }
         },
         y: {
           beginAtZero: true,
+          max: yMax,
           grid: { color: dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(122, 117, 130, 0.12)' },
           border: { display: false },
           ticks: {
+            display: !isMonthMode,
             color: dark ? '#9b94a5' : '#7a7582',
             font: { size: 10 },
-            maxTicksLimit: 5
+            maxTicksLimit: isMonthMode ? 3 : 5
           }
         }
       }
@@ -292,7 +353,8 @@ export class DashboardComponent implements OnInit {
 
   private applyChartColors(dark: boolean) {
     const s = this.expenseSeries();
-    this.hasChartData.set(s.length > 0);
+    this.hasChartData.set(s.some((x) => x.expense > 0));
+    const mode = this.chartMode();
 
     this.chartData.set({
       labels: s.map((x) => x.period),
@@ -313,10 +375,121 @@ export class DashboardComponent implements OnInit {
                 : '#1D9E75';
           }),
           borderRadius: 6,
-          barThickness: 28
+          barThickness: mode === 'month' ? undefined : mode === 'year' ? 18 : 28,
+          maxBarThickness: mode === 'month' ? 12 : 28,
+          categoryPercentage: mode === 'month' ? 0.55 : 0.72,
+          barPercentage: mode === 'month' ? 0.65 : 0.8
         }
       ]
     });
     this.cdr.markForCheck();
+  }
+
+  async onChartModeChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value as 'month' | 'sixMonths' | 'year';
+    this.chartMode.set(value);
+    await this.loadSpendChartData();
+  }
+
+  async onMonthChange(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    if (!value) return;
+    this.selectedMonth.set(value);
+    if (this.chartMode() !== 'month') return;
+    await this.loadSpendChartData();
+  }
+
+  async onYearChange(event: Event) {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isFinite(value)) return;
+    this.selectedYear.set(value);
+    if (this.chartMode() !== 'year') return;
+    await this.loadSpendChartData();
+  }
+
+  private async loadSpendChartData() {
+    try {
+      if (this.chartMode() === 'month') {
+        this.expenseSeries.set(await this.buildMonthSeries(this.selectedMonth()));
+      } else if (this.chartMode() === 'year') {
+        this.expenseSeries.set(await this.buildYearSeries(this.selectedYear()));
+      } else {
+        const raw = (await this.reportsService.incomeVsExpense('month', 6)) as {
+          period: string;
+          income: number;
+          expense: number;
+        }[];
+        this.expenseSeries.set(this.fillLastMonths(raw, 6));
+      }
+    } catch {
+      this.expenseSeries.set([]);
+    }
+    this.chartOptions.set(this.buildChartOptions(this.theme.isDark()));
+    this.applyChartColors(this.theme.isDark());
+  }
+
+  private async buildMonthSeries(monthKey: string): Promise<ExpensePoint[]> {
+    const [year, month] = monthKey.split('-').map(Number);
+    if (!year || !month) return [];
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
+    const endDate = `${year}-${String(month).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+    const txs = await this.fetchTransactionsInRange(startDate, endDate);
+    const totals = new Map<number, number>();
+
+    for (const tx of txs) {
+      if (tx.type !== 'expense') continue;
+      const day = Number(tx.date.slice(8, 10));
+      totals.set(day, (totals.get(day) ?? 0) + Number(tx.amount ?? 0));
+    }
+
+    return Array.from({ length: daysInMonth }, (_, i) => {
+      const day = i + 1;
+      return { period: String(day), expense: totals.get(day) ?? 0 };
+    });
+  }
+
+  private async buildYearSeries(year: number): Promise<ExpensePoint[]> {
+    const startDate = `${year}-01-01`;
+    const endDate = `${year}-12-31`;
+    const txs = await this.fetchTransactionsInRange(startDate, endDate);
+    const totals = new Map<number, number>();
+
+    for (const tx of txs) {
+      if (tx.type !== 'expense') continue;
+      const month = Number(tx.date.slice(5, 7));
+      totals.set(month, (totals.get(month) ?? 0) + Number(tx.amount ?? 0));
+    }
+
+    return Array.from({ length: 12 }, (_, i) => {
+      const month = i + 1;
+      const date = new Date(year, i, 1);
+      return {
+        period: date.toLocaleDateString('en-US', { month: 'short' }),
+        expense: totals.get(month) ?? 0
+      };
+    });
+  }
+
+  private async fetchTransactionsInRange(startDate: string, endDate: string): Promise<Transaction[]> {
+    const limit = 200;
+    let page = 1;
+    const all: Transaction[] = [];
+
+    while (true) {
+      const res = await this.txService.list({ page, limit, startDate, endDate });
+      const list = this.normalizeTransactions(res);
+      all.push(...list);
+      if (list.length < limit) break;
+      page += 1;
+    }
+
+    return all;
+  }
+
+  private roundUpAxis(value: number): number {
+    if (value <= 0) return 1000;
+    const magnitude = 10 ** Math.floor(Math.log10(value));
+    return Math.ceil(value / magnitude) * magnitude;
   }
 }

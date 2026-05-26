@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { WalletStore } from '../../../store/wallet.store';
 import { CategoryService } from '../../../core/services/category.service';
 import { TransactionService } from '../../../core/services/transaction.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { Transaction } from '../../../core/models/transaction.model';
 import { AmountInputComponent } from '../../../shared/components/amount-input/amount-input.component';
 import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
 import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
@@ -114,6 +116,7 @@ export class AddEditTransactionComponent implements OnInit, OnDestroy {
   private categoryService = inject(CategoryService);
   private txService = inject(TransactionService);
   private walletStore = inject(WalletStore);
+  private toast = inject(ToastService);
 
   editId = signal<string | null>(null);
   type = signal<'income' | 'expense'>('expense');
@@ -124,6 +127,7 @@ export class AddEditTransactionComponent implements OnInit, OnDestroy {
   receiptFile = signal<File | null>(null);
   receiptFileName = signal('');
   receiptPreviewUrl = signal<string | null>(null);
+  originalTransaction = signal<Transaction | null>(null);
   private localPreviewUrl: string | null = null;
 
   categories = () =>
@@ -138,6 +142,7 @@ export class AddEditTransactionComponent implements OnInit, OnDestroy {
     if (id && id !== 'add') {
       this.editId.set(id);
       void this.txService.getById(id).then((t) => {
+        this.originalTransaction.set(t);
         this.type.set(t.type);
         this.amount.set(Number(t.amount));
         this.categoryId.set(t.category_id ?? undefined);
@@ -164,24 +169,60 @@ export class AddEditTransactionComponent implements OnInit, OnDestroy {
   }
 
   async save() {
+    const amount = Number(this.amount() ?? 0);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      this.toast.error('Please enter a valid amount.');
+      return;
+    }
+    if (this.type() === 'expense') {
+      const maxExpense = await this.getAllowedExpenseAmount();
+      if (amount > maxExpense) {
+        this.toast.error('Insufficient balance. You cannot record this expense.');
+        return;
+      }
+    }
+
     const body = {
       type: this.type(),
-      amount: this.amount(),
+      amount,
       categoryId: this.categoryId(),
       date: this.date(),
       note: this.note() || undefined
     };
-    let saved;
-    if (this.editId()) {
-      saved = await this.txService.update(this.editId()!, body);
-    } else {
-      saved = await this.txService.create(body);
+    try {
+      let saved;
+      if (this.editId()) {
+        saved = await this.txService.update(this.editId()!, body);
+      } else {
+        saved = await this.txService.create(body);
+      }
+      if (this.receiptFile() && saved.id) {
+        saved = await this.txService.uploadReceipt(saved.id, this.receiptFile()!);
+      }
+      this.walletStore.setBalance(await this.txService.getBalance());
+      await this.router.navigate(['/transactions']);
+    } catch {
+      this.toast.error('Could not save transaction');
     }
-    if (this.receiptFile() && saved.id) {
-      saved = await this.txService.uploadReceipt(saved.id, this.receiptFile()!);
+  }
+
+  private async getAllowedExpenseAmount(): Promise<number> {
+    let currentBalance = Number(this.walletStore.currentBalance() ?? 0);
+    if (!this.walletStore.balance()) {
+      try {
+        const latest = await this.txService.getBalance();
+        this.walletStore.setBalance(latest);
+        currentBalance = Number(latest.current_balance ?? 0);
+      } catch {
+        currentBalance = 0;
+      }
     }
-    this.walletStore.setBalance(await this.txService.getBalance());
-    await this.router.navigate(['/transactions']);
+
+    const original = this.originalTransaction();
+    const originalExpense = original?.type === 'expense' ? Number(original.amount ?? 0) : 0;
+    const originalIncome = original?.type === 'income' ? Number(original.amount ?? 0) : 0;
+
+    return Math.max(0, currentBalance + originalExpense - originalIncome);
   }
 
   private revokeLocalPreview() {
