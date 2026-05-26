@@ -64,10 +64,18 @@ export const routes: Routes = [
         canActivate: [statusGuard]
       },
       {
-        path: 'transactions/:id',
+        path: 'transactions/:id/edit',
         loadComponent: () =>
           import('./features/transactions/add-edit/add-edit-transaction.component').then(
             (m) => m.AddEditTransactionComponent
+          ),
+        canActivate: [statusGuard]
+      },
+      {
+        path: 'transactions/:id',
+        loadComponent: () =>
+          import('./features/transactions/detail/transaction-detail.component').then(
+            (m) => m.TransactionDetailComponent
           ),
         canActivate: [statusGuard]
       },
@@ -83,9 +91,15 @@ export const routes: Routes = [
         canActivate: [statusGuard]
       },
       {
-        path: 'savings/:id',
+        path: 'savings/:id/edit',
         loadComponent: () =>
           import('./features/savings/add-edit/add-edit-goal.component').then((m) => m.AddEditGoalComponent),
+        canActivate: [statusGuard]
+      },
+      {
+        path: 'savings/:id',
+        loadComponent: () =>
+          import('./features/savings/detail/goal-detail.component').then((m) => m.GoalDetailComponent),
         canActivate: [statusGuard]
       },
       {

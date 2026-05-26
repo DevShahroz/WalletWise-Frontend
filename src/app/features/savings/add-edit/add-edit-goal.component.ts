@@ -3,6 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { WalletStore } from '../../../store/wallet.store';
 import { SavingsService } from '../../../core/services/savings.service';
+import { TransactionService } from '../../../core/services/transaction.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
 import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
 
@@ -43,6 +45,9 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
       @if (editId()) {
         <div class="ww-card-padded space-y-3">
           <p class="ww-label mb-0">Add funds</p>
+          <p class="text-xs text-on-surface-variant">
+            This records an expense (“Sent to savings”) and reduces your total balance.
+          </p>
           <div class="flex flex-col gap-2 sm:flex-row">
             <input
               class="ww-input flex-1 tabular-nums"
@@ -65,6 +70,8 @@ export class AddEditGoalComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private savingsService = inject(SavingsService);
+  private txService = inject(TransactionService);
+  private toast = inject(ToastService);
   private walletStore = inject(WalletStore);
 
   editId = signal<string | null>(null);
@@ -97,8 +104,23 @@ export class AddEditGoalComponent implements OnInit {
   }
 
   async addFunds() {
-    if (!this.editId() || !this.fundAmount()) return;
-    await this.savingsService.addFunds(this.editId()!, this.fundAmount());
-    this.walletStore.setGoals(await this.savingsService.list());
+    const amount = this.fundAmount();
+    if (!this.editId() || !amount || amount <= 0) return;
+    try {
+      await this.savingsService.addFunds(this.editId()!, amount);
+      this.walletStore.setGoals(await this.savingsService.list());
+      const now = new Date();
+      const [balance, stats] = await Promise.all([
+        this.txService.getBalance(),
+        this.txService.getMonthlyStats(now.getFullYear(), now.getMonth() + 1)
+      ]);
+      this.walletStore.setBalance(balance);
+      this.walletStore.setMonthlySummary(stats);
+      this.fundAmount.set(0);
+      this.toast.success('Added to goal and recorded as sent to savings');
+      await this.router.navigate(['/savings']);
+    } catch {
+      this.toast.error('Could not add funds');
+    }
   }
 }

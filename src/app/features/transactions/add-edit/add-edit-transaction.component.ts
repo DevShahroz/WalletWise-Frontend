@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { WalletStore } from '../../../store/wallet.store';
+import { CategoryService } from '../../../core/services/category.service';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { AmountInputComponent } from '../../../shared/components/amount-input/amount-input.component';
-import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { MatDialog } from '@angular/material/dialog';
 import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
 import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
 
@@ -88,24 +87,33 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
           id="receipt"
           type="file"
           accept="image/*"
-          class="ww-input cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-primary-500/10 file:px-3 file:py-1 file:text-sm file:font-medium file:text-primary-600"
+          class="sr-only"
           (change)="onFile($event)"
         />
+        <label
+          for="receipt"
+          class="ww-input flex cursor-pointer items-center justify-center text-center text-sm text-on-surface-variant"
+        >
+          {{ receiptFileName() || 'Choose a file' }}
+        </label>
+        @if (receiptPreviewUrl(); as preview) {
+          <div class="mt-3 overflow-hidden rounded-lg border-[0.5px] border-outline-variant bg-surface-container-lowest p-2">
+            <p class="mb-2 text-xs font-medium text-on-surface-variant">Receipt preview</p>
+            <img [src]="preview" alt="Receipt preview" class="max-h-64 w-full rounded-md object-contain" />
+          </div>
+        }
       </div>
 
       <button type="button" class="ww-btn-primary" (click)="save()">Save transaction</button>
-      @if (editId()) {
-        <button type="button" class="ww-btn-danger-outline w-full" (click)="remove()">Delete transaction</button>
-      }
     </div>
   `
 })
-export class AddEditTransactionComponent implements OnInit {
+export class AddEditTransactionComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private categoryService = inject(CategoryService);
   private txService = inject(TransactionService);
   private walletStore = inject(WalletStore);
-  private dialog = inject(MatDialog);
 
   editId = signal<string | null>(null);
   type = signal<'income' | 'expense'>('expense');
@@ -114,11 +122,18 @@ export class AddEditTransactionComponent implements OnInit {
   date = signal(new Date().toISOString().slice(0, 10));
   note = signal('');
   receiptFile = signal<File | null>(null);
+  receiptFileName = signal('');
+  receiptPreviewUrl = signal<string | null>(null);
+  private localPreviewUrl: string | null = null;
 
   categories = () =>
     this.walletStore.categories().filter((c) => c.type === this.type() || c.type === 'both');
 
   ngOnInit() {
+    if (this.walletStore.categories().length === 0) {
+      void this.categoryService.list().then((cats) => this.walletStore.setCategories(cats));
+    }
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id && id !== 'add') {
       this.editId.set(id);
@@ -128,13 +143,24 @@ export class AddEditTransactionComponent implements OnInit {
         this.categoryId.set(t.category_id ?? undefined);
         this.date.set(t.date);
         this.note.set(t.note ?? '');
+        this.receiptPreviewUrl.set(t.receipt_url ?? null);
+        if (t.receipt_url) this.receiptFileName.set('Current receipt attached');
       });
     }
   }
 
+  ngOnDestroy() {
+    this.revokeLocalPreview();
+  }
+
   onFile(ev: Event) {
     const f = (ev.target as HTMLInputElement).files?.[0];
-    if (f) this.receiptFile.set(f);
+    if (!f) return;
+    this.receiptFile.set(f);
+    this.receiptFileName.set(f.name);
+    this.revokeLocalPreview();
+    this.localPreviewUrl = URL.createObjectURL(f);
+    this.receiptPreviewUrl.set(this.localPreviewUrl);
   }
 
   async save() {
@@ -158,14 +184,9 @@ export class AddEditTransactionComponent implements OnInit {
     await this.router.navigate(['/transactions']);
   }
 
-  async remove() {
-    const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Delete transaction', message: 'This cannot be undone.' }
-    });
-    const ok = await ref.afterClosed().toPromise();
-    if (ok && this.editId()) {
-      await this.txService.delete(this.editId()!);
-      await this.router.navigate(['/transactions']);
-    }
+  private revokeLocalPreview() {
+    if (!this.localPreviewUrl) return;
+    URL.revokeObjectURL(this.localPreviewUrl);
+    this.localPreviewUrl = null;
   }
 }

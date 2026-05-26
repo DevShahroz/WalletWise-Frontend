@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { WalletStore } from '../../../store/wallet.store';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { CategoryService } from '../../../core/services/category.service';
 import { Category } from '../../../core/models/category.model';
 
 @Component({
@@ -92,6 +93,7 @@ import { Category } from '../../../core/models/category.model';
 export class QuickAddComponent {
   sheetRef = inject(MatBottomSheetRef);
   private walletStore = inject(WalletStore);
+  private categoryService = inject(CategoryService);
   private txService = inject(TransactionService);
   private toast = inject(ToastService);
 
@@ -113,6 +115,10 @@ export class QuickAddComponent {
   });
 
   constructor() {
+    if (this.walletStore.categories().length === 0) {
+      void this.categoryService.list().then((cats) => this.walletStore.setCategories(cats));
+    }
+
     effect(() => {
       const selected = this.selectedCategory();
       if (!selected) return;

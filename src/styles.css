@@ -28,7 +28,7 @@
   --color-danger-soft: #fef2f2;
   --color-purple-soft: #f3efff;
   --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-display: "Inter", system-ui, sans-serif;
 }
 
 * {
@@ -612,14 +612,32 @@ html.dark .ww-date-group {
   @apply mt-1 inline-block rounded-md px-2 py-0.5 text-[11px] font-medium;
 }
 
-/* ── FAB: flat secondary indigo ── */
+/* ── FAB: bright on mobile/tablet; dim on desktop until hover ── */
 
 .ww-fab {
-  @apply flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-white transition active:scale-95;
+  @apply flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-white transition-[background-color,color,transform] duration-200 active:scale-95;
 }
 
 html.dark .ww-fab {
   background: var(--ww-fab);
+  color: #fff;
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .ww-fab {
+    @apply bg-secondary/35 text-white/80 shadow-none hover:bg-secondary hover:text-white focus-visible:bg-secondary focus-visible:text-white active:bg-secondary active:text-white;
+  }
+
+  html.dark .ww-fab {
+    background: color-mix(in srgb, var(--ww-fab) 42%, transparent);
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  html.dark .ww-fab:hover,
+  html.dark .ww-fab:focus-visible {
+    background: var(--ww-fab);
+    color: #fff;
+  }
 }
 
 /* ── Nav ── */
@@ -638,8 +656,16 @@ html.dark .ww-nav-active .mat-icon {
 }
 
 .ww-bottom-nav {
-  @apply fixed bottom-0 left-0 right-0 z-40 flex h-[4.25rem] items-center justify-around border-t-[0.5px] border-outline-variant bg-surface-container-lowest px-2 md:hidden;
+  @apply fixed bottom-0 left-0 right-0 z-40 grid h-[4.25rem] grid-cols-5 items-stretch border-t-[0.5px] border-outline-variant bg-surface-container-lowest lg:hidden;
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.ww-bottom-nav-item {
+  @apply flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-on-surface-variant;
+}
+
+.ww-bottom-nav-label {
+  @apply max-w-full truncate text-center text-[10px] font-medium leading-tight;
 }
 
 html.dark .ww-bottom-nav {
@@ -661,6 +687,37 @@ html.dark .ww-brand-bar {
 }
 
 html.dark .ww-brand-bar .text-primary {
+  color: var(--ww-text);
+}
+
+/* Detail view (transaction / savings) */
+.ww-detail-list {
+  @apply overflow-hidden divide-y divide-outline-variant/80;
+}
+
+html.dark .ww-detail-list {
+  border-color: var(--ww-border-subtle);
+}
+
+.ww-detail-row {
+  @apply flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0;
+}
+
+.ww-detail-row dt {
+  @apply shrink-0 text-sm text-on-surface-variant;
+  margin: 0;
+}
+
+html.dark .ww-detail-row dt {
+  color: var(--ww-text-muted);
+}
+
+.ww-detail-row dd {
+  @apply text-right text-sm font-medium text-on-surface;
+  margin: 0;
+}
+
+html.dark .ww-detail-row dd {
   color: var(--ww-text);
 }
 
