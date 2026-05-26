@@ -14,6 +14,7 @@ import {
   formatYearMonthLabel,
   yearMonthFromDate
 } from '../../../core/utils/date.utils';
+import { sortTransactionsNewestFirst } from '../../../core/utils/transaction.utils';
 
 @Component({
   selector: 'app-transaction-list',
@@ -201,7 +202,7 @@ export class TransactionListComponent implements OnInit {
       .map(([dateKey, items]) => ({
         dateKey,
         label: formatTransactionGroupLabel(dateKey),
-        items
+        items: sortTransactionsNewestFirst(items)
       }));
   });
 
@@ -237,14 +238,22 @@ export class TransactionListComponent implements OnInit {
     void this.router.navigate(['/transactions/add']);
   }
 
-  async reload() {
+  async reload(append = false) {
     const res = await this.txService.list({ page: this.page(), limit: 20 });
-    this.walletStore.setTransactions(res.transactions);
-    this.hasMore.set(res.transactions.length < res.total);
+    if (append) {
+      const byId = new Map(this.walletStore.transactions().map((t) => [t.id, t]));
+      for (const t of res.transactions) {
+        byId.set(t.id, t);
+      }
+      this.walletStore.setTransactions([...byId.values()]);
+    } else {
+      this.walletStore.setTransactions(res.transactions);
+    }
+    this.hasMore.set(this.walletStore.transactions().length < res.total);
   }
 
   loadMore() {
     this.page.update((p) => p + 1);
-    void this.reload();
+    void this.reload(true);
   }
 }

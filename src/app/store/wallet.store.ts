@@ -1,5 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { Balance, Transaction } from '../core/models/transaction.model';
+import { sortTransactionsNewestFirst } from '../core/utils/transaction.utils';
 import { Category } from '../core/models/category.model';
 import { SavingsGoal } from '../core/models/savings-goal.model';
 
@@ -30,11 +31,11 @@ export class WalletStore {
   }
 
   setTransactions(list: Transaction[]) {
-    this.transactions.set(list);
+    this.transactions.set(sortTransactionsNewestFirst(list));
   }
 
   addTransaction(t: Transaction) {
-    this.transactions.update((list) => [t, ...list]);
+    this.transactions.update((list) => sortTransactionsNewestFirst([t, ...list]));
   }
 
   updateTransaction(t: Transaction) {
