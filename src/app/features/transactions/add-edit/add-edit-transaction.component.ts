@@ -5,6 +5,7 @@ import { WalletStore } from '../../../store/wallet.store';
 import { CategoryService } from '../../../core/services/category.service';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { BudgetAlertService } from '../../../core/services/budget-alert.service';
 import { Transaction } from '../../../core/models/transaction.model';
 import { AmountInputComponent } from '../../../shared/components/amount-input/amount-input.component';
 import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
@@ -117,6 +118,7 @@ export class AddEditTransactionComponent implements OnInit, OnDestroy {
   private txService = inject(TransactionService);
   private walletStore = inject(WalletStore);
   private toast = inject(ToastService);
+  private budgetAlert = inject(BudgetAlertService);
 
   editId = signal<string | null>(null);
   type = signal<'income' | 'expense'>('expense');
@@ -200,6 +202,9 @@ export class AddEditTransactionComponent implements OnInit, OnDestroy {
         saved = await this.txService.uploadReceipt(saved.id, this.receiptFile()!);
       }
       this.walletStore.setBalance(await this.txService.getBalance());
+      if (this.type() === 'expense') {
+        await this.budgetAlert.notifyAfterExpense(this.categoryId(), this.date());
+      }
       await this.router.navigate(['/transactions']);
     } catch {
       this.toast.error('Could not save transaction');

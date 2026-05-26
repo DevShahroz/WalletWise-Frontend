@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { WalletStore } from '../../../store/wallet.store';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { BudgetAlertService } from '../../../core/services/budget-alert.service';
 import { CategoryService } from '../../../core/services/category.service';
 import { Category } from '../../../core/models/category.model';
 
@@ -96,6 +97,7 @@ export class QuickAddComponent {
   private categoryService = inject(CategoryService);
   private txService = inject(TransactionService);
   private toast = inject(ToastService);
+  private budgetAlert = inject(BudgetAlertService);
 
   amount = signal<number | null>(null);
   type = signal<'expense' | 'income'>('expense');
@@ -155,6 +157,10 @@ export class QuickAddComponent {
       this.walletStore.setBalance(balance);
       this.walletStore.setMonthlySummary(stats);
       this.toast.success('Transaction saved');
+      if (this.type() === 'expense') {
+        const txDate = new Date().toISOString().slice(0, 10);
+        await this.budgetAlert.notifyAfterExpense(this.selectedCategory()?.id, txDate);
+      }
       this.sheetRef.dismiss();
     } catch {
       this.toast.error('Could not save transaction');

@@ -924,6 +924,66 @@ html.dark .mat-bottom-sheet-container {
   background-color: #e24b4a !important;
 }
 
+.ww-toast-warn .mdc-snackbar__surface {
+  background-color: #d97706 !important;
+}
+
+.ww-budget-accordion-btn {
+  @apply flex w-full items-center gap-3 p-4 text-left;
+}
+
+.ww-budget-progress-block {
+  @apply px-4 pb-3;
+}
+
+.ww-budget-accordion-body {
+  @apply space-y-3 border-t-[0.5px] border-outline-variant px-4 pb-4 pt-3;
+}
+
+.ww-budget-progress {
+  @apply h-2.5 w-full overflow-hidden rounded-full bg-surface-container;
+}
+
+.ww-budget-progress-fill {
+  @apply h-full rounded-full transition-all duration-300;
+}
+
+.ww-budget-progress-fill--safe {
+  background: #1d9e75;
+}
+
+.ww-budget-progress-fill--warn {
+  background: #d97706;
+}
+
+.ww-budget-progress-fill--danger {
+  background: #e24b4a;
+}
+
+.ww-budget-progress-fill--neutral {
+  background: #94a3b8;
+}
+
+html.dark .ww-budget-progress {
+  background: var(--ww-surface-raised);
+}
+
+html.dark .ww-budget-progress-fill--safe {
+  background: var(--ww-teal);
+}
+
+html.dark .ww-budget-progress-fill--warn {
+  background: #f59e0b;
+}
+
+html.dark .ww-budget-progress-fill--danger {
+  background: var(--ww-error);
+}
+
+html.dark .ww-budget-progress-fill--neutral {
+  background: var(--ww-text-muted);
+}
+
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

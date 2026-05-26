@@ -12,4 +12,8 @@ export class ToastService {
   error(message: string): void {
     this.snackBar.open(message, 'Close', { duration: 4000, panelClass: ['ww-toast-error'] });
   }
+
+  warn(message: string): void {
+    this.snackBar.open(message, 'Close', { duration: 4500, panelClass: ['ww-toast-warn'] });
+  }
 }
