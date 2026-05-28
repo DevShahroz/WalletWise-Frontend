@@ -14,7 +14,6 @@ export interface SignupDto {
   fullName: string;
   email: string;
   password: string;
-  inviteCode?: string;
 }
 
 interface LoginResponse {
@@ -44,13 +43,8 @@ export class AuthService {
     return this.api.post<{ message: string; requiresApproval: boolean }>('/auth/signup', {
       email: dto.email,
       password: dto.password,
-      fullName: dto.fullName,
-      inviteCode: dto.inviteCode
+      fullName: dto.fullName
     });
-  }
-
-  async signupWithInvite(dto: SignupDto) {
-    return this.signup({ ...dto, inviteCode: dto.inviteCode });
   }
 
   async forgotPassword(email: string) {
@@ -59,10 +53,6 @@ export class AuthService {
 
   async resetPassword(token: string, newPassword: string) {
     return this.api.post<{ message: string }>('/auth/reset-password', { token, newPassword });
-  }
-
-  async validateInvite(token: string) {
-    return this.api.get<{ valid: boolean; message: string }>(`/invites/validate/${token}`);
   }
 
   async logout() {
@@ -86,10 +76,10 @@ export class AuthService {
   }
 
   navigateAfterLogin(user: User) {
-    if (user.status === 'pending') {
-      void this.router.navigate(['/pending']);
-    } else if (user.status === 'active') {
-      void this.router.navigate(['/dashboard']);
+    if (user.status === 'disabled') {
+      void this.router.navigate(['/login'], { queryParams: { error: 'disabled' } });
+      return;
     }
+    void this.router.navigate(['/dashboard']);
   }
 }

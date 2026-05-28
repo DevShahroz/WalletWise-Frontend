@@ -2,15 +2,16 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthStore } from '../../store/auth.store';
 
-/** Only active accounts may access main app routes */
+/** Active (or legacy pending) accounts may access main app routes */
 export const statusGuard: CanActivateFn = () => {
   const authStore = inject(AuthStore);
   const router = inject(Router);
-  if (authStore.status() === 'active') {
+  const status = authStore.status();
+  if (status === 'active' || status === 'pending') {
     return true;
   }
-  if (authStore.isPending()) {
-    return router.createUrlTree(['/pending']);
+  if (status === 'disabled') {
+    return router.createUrlTree(['/login'], { queryParams: { error: 'disabled' } });
   }
   return router.createUrlTree(['/login']);
 };

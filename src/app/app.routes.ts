@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { statusGuard } from './core/guards/status.guard';
-import { pendingGuard } from './core/guards/pending.guard';
 import { superadminGuard } from './core/guards/superadmin.guard';
 
 export const routes: Routes = [
@@ -17,9 +16,9 @@ export const routes: Routes = [
     canActivate: [guestGuard]
   },
   {
-    path: 'signup/invite',
+    path: 'signup/success',
     loadComponent: () =>
-      import('./features/auth/signup-invite/signup-invite.component').then((m) => m.SignupInviteComponent),
+      import('./features/auth/signup-success/signup-success.component').then((m) => m.SignupSuccessComponent),
     canActivate: [guestGuard]
   },
   {
@@ -34,11 +33,8 @@ export const routes: Routes = [
       import('./features/auth/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
     canActivate: [guestGuard]
   },
-  {
-    path: 'pending',
-    loadComponent: () => import('./features/auth/pending/pending.component').then((m) => m.PendingComponent),
-    canActivate: [pendingGuard]
-  },
+  { path: 'pending', redirectTo: 'signup/success', pathMatch: 'full' },
+  { path: 'signup/invite', redirectTo: 'signup', pathMatch: 'full' },
   {
     path: '',
     loadComponent: () => import('./shared/layout/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
@@ -140,19 +136,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
     canActivate: [authGuard, superadminGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./features/admin/dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent)
-      },
+      { path: '', pathMatch: 'full', redirectTo: 'users' },
+      { path: 'dashboard', redirectTo: 'users', pathMatch: 'full' },
       {
         path: 'users',
         loadComponent: () => import('./features/admin/users/admin-users.component').then((m) => m.AdminUsersComponent)
-      },
-      {
-        path: 'invites',
-        loadComponent: () => import('./features/admin/invites/admin-invites.component').then((m) => m.AdminInvitesComponent)
       }
     ]
   },

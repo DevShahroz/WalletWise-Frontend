@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { User } from '../../../core/models/user.model';
 import { UserService } from '../../../core/services/user.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+
+type UserFilter = 'all' | 'active' | 'disabled';
 
 @Component({
   selector: 'app-admin-users',
@@ -12,15 +14,24 @@ import { MatDialog } from '@angular/material/dialog';
   template: `
     <div class="space-y-6">
       <div>
-        <h1 class="ww-section-title">Users</h1>
-        <p class="ww-muted mt-1">Approve, disable, or re-enable accounts</p>
+        <h1 class="ww-section-title">Control Panel</h1>
+        <p class="ww-muted mt-1">Manage registered accounts</p>
       </div>
 
-      @if (pendingCount() > 0) {
-        <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
-          {{ pendingCount() }} user{{ pendingCount() === 1 ? '' : 's' }} pending approval
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="ww-card-padded">
+          <p class="ww-muted">Total users</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums sm:text-3xl">{{ userStats().total }}</p>
         </div>
-      }
+        <div class="ww-card-padded">
+          <p class="ww-muted">Active</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums text-primary-500 sm:text-3xl">{{ userStats().active }}</p>
+        </div>
+        <div class="ww-card-padded">
+          <p class="ww-muted">Disabled</p>
+          <p class="mt-2 text-2xl font-bold tabular-nums text-secondary-500 sm:text-3xl">{{ userStats().disabled }}</p>
+        </div>
+      </div>
 
       <div class="flex flex-wrap gap-2">
         @for (f of filters; track f) {
@@ -37,7 +48,7 @@ import { MatDialog } from '@angular/material/dialog';
       </div>
 
       <div class="space-y-3">
-        @for (u of users(); track u.id) {
+        @for (u of filteredUsers(); track u.id) {
           <div class="ww-card-padded flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
               <p class="truncate font-semibold">{{ u.full_name }}</p>
@@ -56,7 +67,7 @@ import { MatDialog } from '@angular/material/dialog';
             </div>
             <div class="flex flex-wrap gap-2 sm:shrink-0">
               @if (u.status === 'pending') {
-                <button type="button" class="ww-btn-primary !w-auto px-5 py-2 text-sm" (click)="setStatus(u, 'active')">Allow</button>
+                <button type="button" class="ww-btn-primary !w-auto px-5 py-2 text-sm" (click)="setStatus(u, 'active')">Activate</button>
                 <button type="button" class="ww-btn-secondary !w-auto px-5 py-2" (click)="setStatus(u, 'disabled')">Disable</button>
               } @else if (u.status === 'active') {
                 <button type="button" class="ww-btn-secondary !w-auto px-5 py-2" (click)="setStatus(u, 'disabled')">Disable</button>
@@ -79,24 +90,41 @@ export class AdminUsersComponent implements OnInit {
   private dialog = inject(MatDialog);
   private toast = inject(ToastService);
 
-  users = signal<User[]>([]);
-  filter = signal<string>('all');
-  filters = ['all', 'pending', 'active', 'disabled'];
-  pendingCount = () => this.users().filter((u) => u.status === 'pending').length;
+  private allUsers = signal<User[]>([]);
+  filter = signal<UserFilter>('all');
+  filters: UserFilter[] = ['all', 'active', 'disabled'];
+
+  userStats = computed(() => {
+    const users = this.manageableUsers();
+    return {
+      total: users.length,
+      active: users.filter((u) => u.status === 'active').length,
+      disabled: users.filter((u) => u.status === 'disabled').length
+    };
+  });
+
+  filteredUsers = computed(() => {
+    const f = this.filter();
+    const list = this.manageableUsers();
+    if (f === 'all') return list;
+    return list.filter((u) => u.status === f);
+  });
 
   ngOnInit() {
     void this.load();
   }
 
-  setFilter(f: string) {
+  setFilter(f: UserFilter) {
     this.filter.set(f);
-    void this.load();
+  }
+
+  private manageableUsers() {
+    return this.allUsers().filter((u) => u.role !== 'superadmin');
   }
 
   async load() {
-    const f = this.filter();
-    const res = await this.userService.listUsers(f === 'all' ? undefined : f);
-    this.users.set(res.users);
+    const res = await this.userService.listUsers();
+    this.allUsers.set(res.users ?? []);
   }
 
   async setStatus(u: User, status: 'active' | 'disabled') {
@@ -105,13 +133,13 @@ export class AdminUsersComponent implements OnInit {
     });
     const ok = await ref.afterClosed().toPromise();
     if (!ok) return;
-    const prev = [...this.users()];
-    this.users.update((list) => list.map((x) => (x.id === u.id ? { ...x, status } : x)));
+    const prev = [...this.allUsers()];
+    this.allUsers.update((list) => list.map((x) => (x.id === u.id ? { ...x, status } : x)));
     try {
       await this.userService.updateUserStatus(u.id, status);
       this.toast.success('User updated');
     } catch {
-      this.users.set(prev);
+      this.allUsers.set(prev);
       this.toast.error('Update failed');
     }
   }

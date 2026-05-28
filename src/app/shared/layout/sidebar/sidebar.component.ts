@@ -32,7 +32,7 @@ import { ThemeService } from '../../../core/services/theme.service';
         }
         @if (authStore.isAdmin()) {
           <a
-            routerLink="/admin/dashboard"
+            routerLink="/admin/users"
             routerLinkActive="bg-purple-soft font-semibold text-accent-purple"
             class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-on-surface-variant"
           >

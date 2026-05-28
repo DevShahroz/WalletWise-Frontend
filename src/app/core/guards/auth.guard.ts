@@ -10,11 +10,7 @@ export const authGuard: CanActivateFn = () => {
     return router.createUrlTree(['/login']);
   }
 
-  const status = authStore.status();
-  if (status === 'pending') {
-    return router.createUrlTree(['/pending']);
-  }
-  if (status === 'disabled') {
+  if (authStore.status() === 'disabled') {
     return router.createUrlTree(['/login'], { queryParams: { error: 'disabled' } });
   }
 

@@ -15,7 +15,7 @@ import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell
         <div class="mb-8 flex flex-col items-center text-center lg:items-start lg:text-left">
           <div class="ww-logo-mark mb-4 lg:hidden">W</div>
           <h1 class="text-2xl font-bold tracking-tight">Create account</h1>
-          <p class="ww-muted mt-1">Admin approval required after signup</p>
+          <p class="ww-muted mt-1">Sign up and start managing your finances</p>
         </div>
 
         <form class="w-full space-y-4" (ngSubmit)="submit()">
@@ -83,7 +83,7 @@ export class SignupComponent {
         email: this.email(),
         password: this.password()
       });
-      await this.router.navigate(['/pending']);
+      await this.router.navigate(['/signup/success']);
     } catch (e: unknown) {
       const err = e as { error?: { message?: string } };
       this.error.set(err.error?.message ?? 'Unable to create account');

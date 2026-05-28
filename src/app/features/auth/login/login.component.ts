@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -80,13 +80,20 @@ import { AuthService } from '../../../core/services/auth.service';
     </div>
   `
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private auth = inject(AuthService);
+  private route = inject(ActivatedRoute);
   email = signal('');
   password = signal('');
   showPassword = signal(false);
   loading = signal(false);
   error = signal<string | null>(null);
+
+  ngOnInit() {
+    if (this.route.snapshot.queryParamMap.get('error') === 'disabled') {
+      this.error.set('This account has been disabled. Contact support for help.');
+    }
+  }
 
   async submit() {
     this.error.set(null);

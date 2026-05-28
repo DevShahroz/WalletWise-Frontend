@@ -14,10 +14,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         authService.logout();
       }
 
-      if (error.status === 403 && error.error?.code === 'ACCOUNT_PENDING') {
-        router.navigate(['/pending']);
-      }
-
       if (error.status === 403 && error.error?.code === 'ACCOUNT_DISABLED') {
         authService.logout();
         router.navigate(['/login'], { queryParams: { error: 'disabled' } });
