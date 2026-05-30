@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink, MatIconModule],
+  imports: [FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ww-auth-page">
@@ -62,15 +61,6 @@ import { AuthService } from '../../../core/services/auth.service';
             {{ loading() ? 'Signing in...' : 'Sign in' }}
           </button>
         </form>
-
-        <div class="ww-or-divider">
-          <span class="bg-surface-container-lowest px-2 dark:bg-[var(--ww-surface)]">OR</span>
-        </div>
-
-        <button type="button" class="ww-btn-secondary" disabled title="Coming soon">
-          <mat-icon class="!text-[18px]">account_circle</mat-icon>
-          Sign in with Google
-        </button>
 
         <p class="mt-8 text-center text-sm text-on-surface-variant">
           Don't have an account?
