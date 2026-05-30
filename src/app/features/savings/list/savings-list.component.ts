@@ -31,7 +31,7 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
         </div>
         <a
           routerLink="/savings/add"
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-white"
+          class="ww-btn-icon"
           aria-label="Add goal"
         >
           <mat-icon>add</mat-icon>
@@ -39,7 +39,7 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
       </div>
 
       <app-page-header title="Savings goals" subtitle="Manage your financial milestones" class="hidden lg:contents">
-        <a routerLink="/savings/add" class="ww-btn-primary !w-auto !py-2.5 px-6 text-sm">Add goal</a>
+        <a routerLink="/savings/add" class="ww-btn-primary !w-auto !py-2.5 px-6 text-sm">Add</a>
       </app-page-header>
 
       @if (walletStore.goals().length === 0) {

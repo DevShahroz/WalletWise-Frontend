@@ -7,6 +7,7 @@ import { TransactionService } from '../../../core/services/transaction.service';
 import { TransactionRowComponent } from '../../../shared/components/transaction-row/transaction-row.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { Transaction } from '../../../core/models/transaction.model';
+import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
 import { PageHeaderComponent } from '../../../shared/layout/page-header/page-header.component';
 import {
   currentYearMonth,
@@ -25,23 +26,19 @@ import { sortTransactionsNewestFirst } from '../../../core/utils/transaction.uti
     MatIconModule,
     TransactionRowComponent,
     EmptyStateComponent,
+    MobileHeaderComponent,
     PageHeaderComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header
-      class="sticky top-0 z-50 flex items-center justify-between border-b-[0.5px] border-outline-variant bg-background px-4 py-4 lg:hidden"
-    >
-      <div class="flex items-center gap-2">
-        <mat-icon class="text-secondary">receipt_long</mat-icon>
-        <h1 class="text-xl font-bold text-primary">Transactions</h1>
-      </div>
-      <button type="button" class="rounded-lg p-2 text-on-surface-variant" aria-label="Filters">
-        <mat-icon>tune</mat-icon>
-      </button>
-    </header>
+    <app-mobile-header variant="brand" />
 
     <div class="ww-page space-y-4 py-4 md:py-7 lg:py-8">
+      <div class="lg:hidden">
+        <h1 class="ww-display-title">Transactions</h1>
+        <p class="ww-muted mt-1">Your full history</p>
+      </div>
+
       <app-page-header title="Transactions" subtitle="Your full history" class="hidden lg:contents">
         <a routerLink="/transactions/add" class="ww-btn-primary !h-10 !w-auto px-6 text-sm">Add</a>
       </app-page-header>

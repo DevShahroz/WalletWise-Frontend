@@ -11,20 +11,20 @@ import { ThemeService } from '../../../core/services/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside
-      class="fixed inset-y-0 left-0 z-40 hidden w-[280px] flex-col border-r-[0.5px] border-outline-variant bg-surface-container-lowest lg:flex"
+      class="ww-sidebar fixed inset-y-0 left-0 z-40 hidden w-[280px] flex-col border-r-[0.5px] lg:flex"
     >
       <div class="flex h-16 items-center gap-3 border-b-[0.5px] border-outline-variant px-6">
-        <div class="ww-logo-mark-purple">W</div>
-        <span class="text-xl font-bold text-primary">WalletWise</span>
+        <img src="/logo.png" alt="" class="ww-logo-mark-purple" width="32" height="32" />
+        <span class="text-xl font-semibold tracking-tight text-on-surface dark:text-[var(--ww-text)]">WalletWise</span>
       </div>
 
       <nav class="flex-1 space-y-0.5 overflow-y-auto p-4">
         @for (item of nav; track item.path) {
           <a
             [routerLink]="item.path"
-            routerLinkActive="bg-custom-teal/10 font-semibold text-custom-teal"
+            routerLinkActive="ww-sidebar-nav-link-active"
             [routerLinkActiveOptions]="{ exact: item.exact }"
-            class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container-low"
+            class="ww-sidebar-nav-link"
           >
             <mat-icon class="h-5! w-7!">{{ item.icon }}</mat-icon>
             <span>{{ item.label }}</span>
@@ -33,8 +33,8 @@ import { ThemeService } from '../../../core/services/theme.service';
         @if (authStore.isAdmin()) {
           <a
             routerLink="/admin/users"
-            routerLinkActive="bg-purple-soft font-semibold text-accent-purple"
-            class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-on-surface-variant"
+            routerLinkActive="ww-sidebar-nav-link-active"
+            class="ww-sidebar-nav-link"
           >
             <mat-icon class="!h-5 !w-7">admin_panel_settings</mat-icon>
             <span>Admin</span>
@@ -42,35 +42,31 @@ import { ThemeService } from '../../../core/services/theme.service';
         }
       </nav>
 
-      <div class="space-y-2 border-t-[0.5px] border-outline-variant p-4">
-        <button
-          type="button"
-          class="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm text-on-surface-variant hover:bg-surface-container-low"
-          (click)="theme.toggle()"
-        >
+      <div class="ww-sidebar-footer space-y-2 border-t-[0.5px] p-4">
+        <button type="button" class="ww-sidebar-action" (click)="theme.toggle()">
           <mat-icon class="!h-5 !w-7">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-          <span>Theme</span>
+          <span>{{ theme.isDark() ? 'Light mode' : 'Dark mode' }}</span>
         </button>
-        <div class="rounded-lg border-[0.5px] border-outline-variant bg-surface-container-low p-3">
-          <p class="truncate text-sm font-semibold text-on-surface">{{ authStore.currentUser()?.full_name }}</p>
-          <p class="truncate text-xs text-on-surface-variant">{{ authStore.currentUser()?.email }}</p>
+        <div class="ww-sidebar-user-card">
+          <p class="ww-sidebar-user-name">{{ authStore.currentUser()?.full_name }}</p>
+          <p class="ww-sidebar-user-email">{{ authStore.currentUser()?.email }}</p>
         </div>
       </div>
     </aside>
 
     <aside
-      class="fixed inset-y-0 left-0 z-40 hidden w-[4.5rem] flex-col border-r-[0.5px] border-outline-variant bg-surface-container-lowest md:flex lg:hidden"
+      class="ww-sidebar fixed inset-y-0 left-0 z-40 hidden w-[4.5rem] flex-col border-r-[0.5px] md:flex lg:hidden"
     >
       <div class="flex h-16 items-center justify-center border-b-[0.5px] border-outline-variant">
-        <div class="ww-logo-mark-purple">W</div>
+        <img src="/logo.png" alt="" class="ww-logo-mark-purple" width="32" height="32" />
       </div>
       <nav class="flex-1 space-y-1 p-2">
         @for (item of nav; track item.path) {
           <a
             [routerLink]="item.path"
-            routerLinkActive="bg-custom-teal/10 text-custom-teal"
+            routerLinkActive="ww-sidebar-nav-link-icon-active"
             [routerLinkActiveOptions]="{ exact: item.exact }"
-            class="flex flex-col items-center gap-1 rounded-lg py-3 text-on-surface-variant"
+            class="ww-sidebar-nav-link-icon"
             [title]="item.label"
           >
             <mat-icon class="!h-6 !w-6">{{ item.icon }}</mat-icon>

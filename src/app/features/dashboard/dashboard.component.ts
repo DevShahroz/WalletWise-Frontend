@@ -49,6 +49,15 @@ interface ExpensePoint {
   template: `
     <app-mobile-header [showAvatar]="true" />
 
+    @if (loading()) {
+      <div class="ww-home-loader-wrap">
+        <section class="ww-home-loader" aria-live="polite" aria-busy="true">
+          <div class="ww-home-loader-ring" aria-hidden="true"></div>
+          <mat-icon class="ww-home-loader-icon" aria-hidden="true">account_balance_wallet</mat-icon>
+          <p class="ww-home-loader-subtitle">Loading your wallet</p>
+        </section>
+      </div>
+    } @else {
     <div class="ww-page space-y-5 py-4 md:py-7 lg:py-8">
       <app-page-header
         [title]="fullName()"
@@ -57,30 +66,22 @@ interface ExpensePoint {
         class="hidden lg:contents"
       />
 
-      @if (loading()) {
-        <section class="ww-home-loader" aria-live="polite" aria-busy="true">
-          <div class="ww-home-loader-ring" aria-hidden="true"></div>
-          <mat-icon class="ww-home-loader-icon" aria-hidden="true">account_balance_wallet</mat-icon>
-          <p class="ww-home-loader-title">Loading your wallet</p>
-          <p class="ww-home-loader-subtitle">Preparing balances, goals, and recent activity...</p>
-        </section>
-      } @else {
-        <app-balance-card [balance]="walletStore.balance()" />
+      <app-balance-card [balance]="walletStore.balance()" />
 
         <div class="ww-stat-grid pt-3">
           <div class="ww-stat-card">
             <div class="ww-stat-icon ww-stat-icon-purple">
               <mat-icon class="!text-[20px]">shopping_cart</mat-icon>
             </div>
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">This month spent</p>
-            <p class="mt-1 text-lg font-semibold tabular-nums text-on-surface">{{ monthExpense() | currencyRs }}</p>
+            <p class="ww-stat-label">This month spent</p>
+            <p class="ww-stat-value">{{ monthExpense() | currencyRs }}</p>
           </div>
           <div class="ww-stat-card">
             <div class="ww-stat-icon ww-stat-icon-teal">
               <mat-icon class="!text-[20px]">savings</mat-icon>
             </div>
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Total Goals Savings</p>
-            <p class="mt-1 text-lg font-semibold tabular-nums text-on-surface">{{ savedTotal() | currencyRs }}</p>
+            <p class="ww-stat-label">Total Goals Savings</p>
+            <p class="ww-stat-value">{{ savedTotal() | currencyRs }}</p>
           </div>
         </div>
 
@@ -153,8 +154,8 @@ interface ExpensePoint {
             </div>
           }
         </section>
-      }
     </div>
+    }
   `
 })
 export class DashboardComponent implements OnInit {

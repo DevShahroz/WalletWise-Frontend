@@ -13,8 +13,8 @@ import { AuthStore } from '../../../store/auth.store';
     @if (variant() === 'brand') {
       <header class="ww-brand-bar">
         <div class="flex items-center gap-2">
-          <div class="ww-logo-mark-purple">W</div>
-          <span class="text-lg font-bold text-primary">WalletWise</span>
+          <img src="/logo.png" alt="" class="ww-logo-mark-purple" width="32" height="32" />
+          <span class="text-lg font-semibold tracking-tight text-on-surface">WalletWise</span>
         </div>
         <button
           type="button"
@@ -35,9 +35,7 @@ import { AuthStore } from '../../../store/auth.store';
               <mat-icon class="!h-5 !w-7">arrow_back</mat-icon>
             </a>
           } @else if (showAvatar()) {
-            <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-container text-xs font-semibold text-secondary ring-[0.5px] ring-outline-variant"
-            >
+            <div class="ww-user-avatar">
               @if (authStore.currentUser()?.avatar_url) {
                 <img [src]="authStore.currentUser()!.avatar_url!" alt="" class="h-full w-full object-cover" />
               } @else {

@@ -12,8 +12,8 @@ import { Balance } from '../../../core/models/transaction.model';
     <section class="ww-balance-hero">
       <div class="flex items-start justify-between">
         <div>
-          <p class="mb-1 text-[10px] font-semibold uppercase tracking-widest text-white/80">Total balance</p>
-          <p class="text-3xl font-medium tabular-nums sm:text-4xl">
+          <p class="ww-balance-label mb-1">Total balance</p>
+          <p class="ww-balance-amount">
             @if (hidden()) {
               ••••••
             } @else {
@@ -23,21 +23,21 @@ import { Balance } from '../../../core/models/transaction.model';
         </div>
         <button
           type="button"
-          class="rounded-lg border-[0.5px] border-white/25 bg-white/10 p-1"
+          class="ww-balance-toggle"
           (click)="hidden.update((v) => !v)"
           aria-label="Toggle balance visibility"
         >
-          <mat-icon class="!text-[20px] !text-white">{{ hidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          <mat-icon class="ww-balance-hero-icon !text-[20px]">{{ hidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
       </div>
 
       <div class="mt-5 flex gap-2">
         <div class="ww-balance-pill">
           <div class="mb-1 flex items-center gap-1">
-            <mat-icon class="!h-4 !w-4 !text-[16px] text-white/90">arrow_downward</mat-icon>
-            <p class="text-[10px] font-semibold uppercase text-white/75">Income</p>
+            <mat-icon class="ww-balance-hero-icon !h-4 !w-4 !text-[16px]">arrow_downward</mat-icon>
+            <p class="ww-balance-label">Income</p>
           </div>
-          <p class="text-sm font-semibold tabular-nums">
+          <p class="ww-balance-value">
             @if (hidden()) {
               ••••
             } @else {
@@ -47,10 +47,10 @@ import { Balance } from '../../../core/models/transaction.model';
         </div>
         <div class="ww-balance-pill">
           <div class="mb-1 flex items-center gap-1">
-            <mat-icon class="!h-4 !w-4 !text-[16px] text-white/90">arrow_upward</mat-icon>
-            <p class="text-[10px] font-semibold uppercase text-white/75">Expenses</p>
+            <mat-icon class="ww-balance-hero-icon !h-4 !w-4 !text-[16px]">arrow_upward</mat-icon>
+            <p class="ww-balance-label">Expenses</p>
           </div>
-          <p class="text-sm font-semibold tabular-nums">
+          <p class="ww-balance-value">
             @if (hidden()) {
               ••••
             } @else {

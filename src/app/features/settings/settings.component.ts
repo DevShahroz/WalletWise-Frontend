@@ -20,10 +20,12 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
       <app-page-header title="Settings" subtitle="Account & preferences" class="hidden lg:contents" />
 
       <a routerLink="/settings/profile" class="ww-card-padded mt-4 flex items-center gap-4">
-        <div
-          class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-purple-soft text-lg font-semibold text-accent-purple"
-        >
-          {{ initials() }}
+        <div class="ww-user-avatar ww-user-avatar-xl">
+          @if (authStore.currentUser()?.avatar_url) {
+            <img [src]="authStore.currentUser()!.avatar_url!" alt="" class="h-full w-full object-cover" />
+          } @else {
+            {{ initials() }}
+          }
         </div>
         <div class="min-w-0 flex-1">
           <p class="truncate font-semibold text-on-surface dark:text-[var(--ww-text)]">

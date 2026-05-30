@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthStore } from '../../../store/auth.store';
 import { UserService } from '../../../core/services/user.service';
 import { MobileHeaderComponent } from '../../../shared/layout/mobile-header/mobile-header.component';
@@ -17,9 +18,9 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
       <app-page-header title="Profile" subtitle="Name and avatar" class="hidden lg:contents" />
 
       <div class="ww-card-padded flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-        <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-primary-500/15 text-2xl font-bold text-primary-500">
+        <div class="ww-user-avatar ww-user-avatar-2xl">
           @if (authStore.currentUser()?.avatar_url) {
-            <img [src]="authStore.currentUser()!.avatar_url!" alt="" class="h-full w-full rounded-2xl object-cover" />
+            <img [src]="authStore.currentUser()!.avatar_url!" alt="" class="h-full w-full object-cover" />
           } @else {
             {{ initials() }}
           }
@@ -53,6 +54,7 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
 })
 export class ProfileSettingsComponent {
   private userService = inject(UserService);
+  private router = inject(Router);
   authStore = inject(AuthStore);
 
   fullName = signal(this.authStore.currentUser()?.full_name ?? '');
@@ -81,5 +83,6 @@ export class ProfileSettingsComponent {
       currency: 'PKR'
     });
     this.authStore.setUser(u);
+    await this.router.navigate(['/settings']);
   }
 }

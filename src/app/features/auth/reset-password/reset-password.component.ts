@@ -10,14 +10,16 @@ import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell
   imports: [FormsModule, RouterLink, AuthShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-auth-shell tagline="Choose a strong new password for your account.">
-      <div class="ww-auth-card">
-        <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">Set new password</h1>
-        <p class="ww-muted mt-2">Enter your new password below</p>
+    <app-auth-shell>
+      <div class="ww-auth-form">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-2xl font-semibold tracking-tight text-on-surface">Set new password</h1>
+          <p class="text-sm text-on-surface-variant">Enter your new password below</p>
+        </div>
 
-        <form class="mt-8 space-y-5" (ngSubmit)="submit()">
-          <div>
-            <label class="ww-label" for="password">New password</label>
+        <form class="flex flex-col gap-4" (ngSubmit)="submit()">
+          <div class="flex flex-col gap-1.5">
+            <label class="ww-label mb-0" for="password">New password</label>
             <input
               id="password"
               class="ww-input"
@@ -32,13 +34,13 @@ import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell
           </div>
           @if (message()) {
             <div
-              class="rounded-2xl px-4 py-3 text-sm"
+              class="rounded-md px-4 py-3 text-sm"
               [class.border]="true"
-              [class.border-primary-500/30]="ok()"
-              [class.bg-primary-500/10]="ok()"
-              [class.text-primary-600]="ok()"
+              [class.border-primary/30]="ok()"
+              [class.bg-primary/10]="ok()"
+              [class.text-primary]="ok()"
               [class.border-danger-500/30]="!ok()"
-              [class.bg-danger-50]="!ok()"
+              [class.bg-danger-soft]="!ok()"
               [class.text-danger-500]="!ok()"
             >
               {{ message() }}
@@ -49,7 +51,7 @@ import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell
           </button>
         </form>
 
-        <p class="mt-8 text-center text-sm text-slate-500">
+        <p class="text-center text-sm text-on-surface-variant">
           <a routerLink="/login" class="ww-link">Back to sign in</a>
         </p>
       </div>

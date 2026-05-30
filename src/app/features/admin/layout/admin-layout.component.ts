@@ -14,9 +14,9 @@ import { MatIconModule } from '@angular/material/icon';
           class="border-b border-zinc-200/90 bg-white/95 px-4 py-5 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/95 lg:w-64 lg:border-b-0 lg:border-r"
         >
           <div class="flex items-center gap-2">
-            <div class="ww-logo-mark-sm">W</div>
+            <img src="/logo.png" alt="" class="ww-logo-mark-sm" width="32" height="32" />
             <div>
-              <p class="text-xs font-bold uppercase tracking-widest text-accent-purple">Super Admin</p>
+              <p class="text-xs font-bold uppercase tracking-widest text-primary">Super Admin</p>
               <p class="text-sm font-semibold text-zinc-900 dark:text-white">Control panel</p>
             </div>
           </div>
@@ -24,7 +24,7 @@ import { MatIconModule } from '@angular/material/icon';
           <nav class="mt-6 flex gap-2 overflow-x-auto lg:flex-col lg:gap-1 lg:overflow-visible">
             <a
               routerLink="/admin/users"
-              routerLinkActive="bg-accent-purple/10 font-semibold text-accent-purple ring-1 ring-accent-purple/20"
+              routerLinkActive="bg-primary/10 font-semibold text-primary ring-1 ring-primary/20"
               class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 lg:w-full dark:text-zinc-400"
             >
               <mat-icon class="!h-5 !w-7">group</mat-icon>

@@ -12,9 +12,7 @@ import { ThemeService } from '../../../core/services/theme.service';
     <div class="ww-section-header">
       <div class="flex min-w-0 flex-1 items-center gap-3">
         @if (showAvatar()) {
-          <div
-            class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-container text-sm font-semibold text-secondary ring-[0.5px] ring-outline-variant"
-          >
+          <div class="ww-user-avatar ww-user-avatar-lg">
             @if (authStore.currentUser()?.avatar_url) {
               <img [src]="authStore.currentUser()!.avatar_url!" alt="" class="h-full w-full object-cover" />
             } @else {

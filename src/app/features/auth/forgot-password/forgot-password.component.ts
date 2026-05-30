@@ -1,23 +1,26 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [FormsModule, RouterLink, AuthShellComponent],
+  imports: [FormsModule, RouterLink, AuthShellComponent, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-auth-shell tagline="We'll send you a link to reset your password.">
-      <div class="ww-auth-card">
-        <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">Reset password</h1>
-        <p class="ww-muted mt-2">Enter the email linked to your account</p>
+    <app-auth-shell>
+      <div class="ww-auth-form">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-2xl font-semibold tracking-tight text-on-surface">Reset password</h1>
+          <p class="text-sm text-on-surface-variant">Enter the email linked to your account</p>
+        </div>
 
-        <form class="mt-8 space-y-5" (ngSubmit)="submit()">
-          <div>
-            <label class="ww-label" for="email">Email</label>
+        <form class="flex flex-col gap-4" (ngSubmit)="submit()">
+          <div class="flex flex-col gap-1.5">
+            <label class="ww-label mb-0" for="email">Email</label>
             <input
               id="email"
               class="ww-input"
@@ -31,21 +34,17 @@ import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell
             />
           </div>
           @if (error()) {
-            <div class="rounded-2xl border border-danger-500/30 bg-danger-50 px-4 py-3 text-sm text-danger-500 dark:bg-danger-950/40">
-              {{ error() }}
-            </div>
+            <div class="rounded-md border border-danger-500/30 bg-danger-soft px-4 py-3 text-sm text-danger-500">{{ error() }}</div>
           }
           @if (success()) {
-            <div class="rounded-2xl border border-primary-500/30 bg-primary-500/10 px-4 py-3 text-sm text-primary-600">
-              {{ success() }}
-            </div>
+            <div class="rounded-md border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">{{ success() }}</div>
           }
           <button type="submit" class="ww-btn-primary" [disabled]="loading()">
             {{ loading() ? 'Sending...' : 'Send reset link' }}
           </button>
         </form>
 
-        <p class="mt-8 text-center text-sm text-slate-500">
+        <p class="text-center text-sm text-on-surface-variant">
           <a routerLink="/login" class="ww-link">Back to sign in</a>
         </p>
       </div>

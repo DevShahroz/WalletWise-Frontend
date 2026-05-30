@@ -28,7 +28,7 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
         <label class="ww-label" for="target">Target amount (PKR)</label>
         <input
           id="target"
-          class="ww-input tabular-nums"
+          class="ww-input ww-input-amount tabular-nums"
           type="number"
           min="0"
           placeholder="50000"
@@ -50,7 +50,7 @@ import { PageHeaderComponent } from '../../../shared/layout/page-header/page-hea
           </p>
           <div class="flex flex-col gap-2 sm:flex-row">
             <input
-              class="ww-input flex-1 tabular-nums"
+              class="ww-input ww-input-amount flex-1 tabular-nums"
               type="number"
               min="0"
               placeholder="Amount"

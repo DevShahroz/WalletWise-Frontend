@@ -29,11 +29,13 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
 
   template: `
 
-    <app-mobile-header title="Reports" [showBack]="true" />
-
-
+    <app-mobile-header variant="brand" />
 
     <div class="ww-page space-y-6 py-4 md:py-6 lg:py-8">
+      <div class="lg:hidden">
+        <h1 class="ww-display-title">Reports</h1>
+        <p class="ww-muted mt-1">Monthly insights and exports</p>
+      </div>
 
       <app-page-header title="Reports" subtitle="Monthly insights and exports" class="hidden lg:contents" />
 
@@ -63,16 +65,16 @@ import { PageHeaderComponent } from '../../shared/layout/page-header/page-header
 
       <div class="ww-stat-grid lg:grid-cols-3">
         <div class="ww-stat-card">
-          <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Income</p>
-          <p class="mt-2 text-2xl font-bold tabular-nums text-custom-teal">{{ summary()?.income | currencyRs }}</p>
+          <p class="ww-stat-label">Income</p>
+          <p class="ww-stat-value-lg ww-stat-value-income">{{ summary()?.income | currencyRs }}</p>
         </div>
         <div class="ww-stat-card">
-          <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Expenses</p>
-          <p class="mt-2 text-2xl font-bold tabular-nums text-danger-500">{{ summary()?.expenses | currencyRs }}</p>
+          <p class="ww-stat-label">Expenses</p>
+          <p class="ww-stat-value-lg ww-stat-value-expense">{{ summary()?.expenses | currencyRs }}</p>
         </div>
         <div class="ww-stat-card sm:col-span-2 lg:col-span-1">
-          <p class="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">Net balance</p>
-          <p class="mt-2 text-2xl font-bold tabular-nums text-on-surface dark:text-white">{{ summary()?.net | currencyRs }}</p>
+          <p class="ww-stat-label">Net balance</p>
+          <p class="ww-stat-value-lg ww-stat-value">{{ summary()?.net | currencyRs }}</p>
         </div>
       </div>
 

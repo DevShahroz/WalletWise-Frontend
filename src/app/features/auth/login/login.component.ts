@@ -1,28 +1,26 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthShellComponent } from '../../../shared/layout/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MatIconModule, AuthShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ww-auth-page">
-      <div class="ww-auth-card">
-        <div class="mb-8 flex flex-col items-center text-center">
-          <div class="ww-logo-mark mb-4">W</div>
-          <h1 class="text-2xl font-bold text-on-surface">WalletWise</h1>
-          <p class="mt-1 text-sm text-on-surface-variant dark:text-[var(--ww-text-muted)]">
-            <span class="dark:hidden">Your finances, simplified</span>
-            <span class="hidden dark:inline">Secure financial management</span>
-          </p>
+    <app-auth-shell>
+      <div class="ww-auth-form">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-2xl font-semibold tracking-tight text-on-surface">Welcome back</h1>
+          <p class="text-sm text-on-surface-variant">Sign in to your WalletWise account</p>
         </div>
 
-        <form class="space-y-4" (ngSubmit)="submit()">
-          <div>
-            <label class="ww-label" for="email">Email Address</label>
+        <form class="flex flex-col gap-4" (ngSubmit)="submit()">
+          <div class="flex flex-col gap-1.5">
+            <label class="ww-label mb-0" for="email">Email</label>
             <input
               id="email"
               type="email"
@@ -35,39 +33,52 @@ import { AuthService } from '../../../core/services/auth.service';
               autocomplete="email"
             />
           </div>
-          <div>
-            <div class="mb-1.5 flex items-center justify-between">
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
               <label class="ww-label mb-0" for="password">Password</label>
-              <a routerLink="/forgot-password" class="ww-link !text-xs">Forgot password?</a>
+              <a routerLink="/forgot-password" class="ww-link text-xs!">Forgot password?</a>
             </div>
-            <input
-              id="password"
-              [type]="showPassword() ? 'text' : 'password'"
-              class="ww-input"
-              [class.ww-input-error]="error()"
-              placeholder="••••••••"
-              [ngModel]="password()"
-              (ngModelChange)="password.set($event)"
-              name="password"
-              required
-              autocomplete="current-password"
-            />
+            <div class="relative">
+              <input
+                id="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                class="ww-input pr-10"
+                [class.ww-input-error]="error()"
+                placeholder="Enter your password"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                name="password"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+                (click)="showPassword.set(!showPassword())"
+                tabindex="-1"
+                aria-label="Toggle password visibility"
+              >
+                <mat-icon class="text-[22px]!">{{ showPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+            </div>
             @if (error()) {
-              <p class="mt-1.5 text-xs text-error">{{ error() }}</p>
+              <p class="text-xs text-error">{{ error() }}</p>
             }
           </div>
 
-          <button type="submit" class="ww-btn-primary mt-2" [disabled]="loading()">
+          <button type="submit" class="ww-btn-primary mt-1" [disabled]="loading()">
+            <mat-icon class="text-[22px]!">login</mat-icon>
             {{ loading() ? 'Signing in...' : 'Sign in' }}
           </button>
         </form>
 
-        <p class="mt-8 text-center text-sm text-on-surface-variant">
+        <p class="text-center text-sm text-on-surface-variant">
           Don't have an account?
-          <a routerLink="/signup" class="ww-link ml-1">Create an account</a>
+          <a routerLink="/signup" class="ww-link ml-1">Create one</a>
         </p>
       </div>
-    </div>
+    </app-auth-shell>
   `
 })
 export class LoginComponent implements OnInit {
