@@ -27,7 +27,7 @@ import { Balance } from '../../../core/models/transaction.model';
           (click)="hidden.update((v) => !v)"
           aria-label="Toggle balance visibility"
         >
-          <mat-icon class="ww-balance-hero-icon !text-[20px]">{{ hidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          <mat-icon class="ww-balance-hero-icon text-[20px]!">{{ hidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
       </div>
 
